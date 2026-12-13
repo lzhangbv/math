@@ -4,7 +4,7 @@
 
 ### [Bourgain’s conjecture for the two-torus via Vojta’s height inequality](preprints/Bourgains-conjecture-for-the-two-torus-under-Vojtas-height-inequality-December-13-2026/paper.pdf)
 
-December 13, 2026 · [Manuscript notes](preprints/Bourgains-conjecture-for-the-two-torus-under-Vojtas-height-inequality-December-13-2026/README.md) · [LaTeX source](preprints/Bourgains-conjecture-for-the-two-torus-under-Vojtas-height-inequality-December-13-2026/build/main.tex)
+December 13, 2026 · [Manuscript notes](preprints/Bourgains-conjecture-for-the-two-torus-under-Vojtas-height-inequality-December-13-2026/README.md) · [LaTeX source](preprints/Bourgains-conjecture-for-the-two-torus-under-Vojtas-height-inequality-December-13-2026/build/main.tex) · [Lean](lean/README.md) · [Catalogue](lean/formalization.yaml)
 
 The manuscript addresses the uniform $L^p$ conjecture for Laplace eigenfunctions on the standard flat two-torus. For each $1\le p<\infty$, Theorem A gives
 

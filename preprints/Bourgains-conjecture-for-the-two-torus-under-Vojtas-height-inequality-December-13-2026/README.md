@@ -8,6 +8,19 @@ Theorem A of this manuscript gives the uniform estimate for arbitrary complex Fo
 
 This preprint relies on the cited proof. Neither that proof nor the argument here has been independently verified as part of this work.
 
+## Lean formalization
+
+[Theorem A](../../lean/Bourgain/Conclusion.lean) and
+[Theorem B](../../lean/Bourgain/ArithmeticCover.lean) are formalized in Lean 4.
+The [spectral characterization](../../lean/Bourgain/Spectrum.lean) connects
+the Fourier formulation with the [classical eigenfunction estimate](../../lean/Bourgain/Eigenfunction.lean),
+including the zero eigenvalue.
+
+The manuscript applies Theorem $V_0$. The formal proof uses the
+[bounded-degree logarithmic Jacobian estimate](../../lean/Bourgain/VojtaInput.lean)
+from the same OpenAI development. See the [formalization catalogue](../../lean/formalization.yaml)
+and [build and audit instructions](../../lean/README.md#build-and-audit).
+
 ## Manuscript files
 
 The [LaTeX source](build/main.tex) contains the bibliography. To rebuild the [PDF](paper.pdf) with pdfLaTeX and latexmk, run the following commands from this directory.

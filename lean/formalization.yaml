@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Bourgain’s conjecture for the two-torus"
+  description: "Uniform Fourier and eigenfunction bounds on the standard two-torus and an arithmetic cover for zero sums on lattice circles."
+  authors: ["Anonymous"]
+  license: "NOASSERTION"
+
+sources:
+  - title: "Bourgain’s conjecture for the two-torus via Vojta’s height inequality"
+    id: ../preprints/Bourgains-conjecture-for-the-two-torus-under-Vojtas-height-inequality-December-13-2026/paper.pdf
+    type: article
+
+related_formalizations:
+  - id: https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Vojta
+    relationship: builds-on
+  - id: https://github.com/leanprover-community/mathlib4
+    relationship: builds-on
+  - id: https://github.com/leanprover/lean4
+    relationship: builds-on
+
+status:
+  scope: "Theorems A and B, the unit-square integral, the spectral characterization and the classical eigenfunction estimate."
+  main_results:
+    - declaration: Bourgain.theoremA
+      file: Bourgain/Conclusion.lean
+    - declaration: Bourgain.theoremB
+      file: Bourgain/ArithmeticCover.lean
+    - declaration: Bourgain.bourgain
+      file: Bourgain/Conclusion.lean
+    - declaration: Bourgain.bourgain_norm
+      file: Bourgain/NormForm.lean
+    - declaration: Bourgain.bourgain_integral
+      file: Bourgain/NormForm.lean
+    - declaration: Independent.spectrum_iff
+      file: Bourgain/Spectrum.lean
+    - declaration: Bourgain.bourgain_eigenfunctions
+      file: Bourgain/Eigenfunction.lean
+    - declaration: Independent.checked_square
+      file: VerifyBourgain.lean
+    - declaration: VerificationB.checked_cover
+      file: VerifyBourgain.lean
+
+automation:
+  methods:
+    - method: other
+      prompting_notes: "AI-assisted development."
+
+review:
+  status: unchecked
+
+acknowledgements: >-
+  This project builds on Lean, mathlib and the formalization of Vojta’s
+  height inequality in OpenAI’s mathematics repository.
