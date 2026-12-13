@@ -1,0 +1,1555 @@
+% December 13, 2026 edition.  Run latexmk -pdf main.tex in this directory.
+% The bibliography is part of this file.
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,textwidth=6.25in,textheight=8.85in,
+  centering,headsep=16pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,enumitem,needspace}
+\usepackage[hyphens]{url}
+\usepackage[unicode,hidelinks,bookmarksnumbered,pdfdisplaydoctitle,
+  pdftitle={Bourgain's conjecture for the two-torus via Vojta's height inequality},
+  pdfsubject={Uniform bounds for all finite moments of eigenfunctions on the standard flat two-torus},
+  pdfkeywords={lattice circles, eigenfunctions, Vojta inequality, entropy}]{hyperref}
+\usepackage{bookmark}
+\usepackage{cleveref}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+\setlist{leftmargin=*,topsep=5pt,itemsep=3pt,parsep=0pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=8000
+\numberwithin{equation}{section}
+
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{heightthm}{Theorem}
+\renewcommand{\theheightthm}{\ensuremath{\mathrm V_0}}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{mainthm}{Theorem}{Theorems}
+\Crefname{mainthm}{Theorem}{Theorems}
+\crefname{heightthm}{Theorem}{Theorems}
+\Crefname{heightthm}{Theorem}{Theorems}
+\crefname{subsection}{Section}{Sections}
+\crefname{section}{Section}{Sections}
+\crefname{lemma}{Lemma}{Lemmas}
+\Crefname{lemma}{Lemma}{Lemmas}
+\crefname{proposition}{Proposition}{Propositions}
+\Crefname{proposition}{Proposition}{Propositions}
+\newcommand{\T}{\mathbb T}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\K}{\mathbb Q(i)}
+\newcommand{\qa}{\overline{\mathbb Q}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Bf}{\mathcal B}
+\newcommand{\Lf}{\mathcal L}
+\newcommand{\Cf}{\mathcal C}
+\newcommand{\Ff}{\mathcal F}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\II}{\mathsf I}
+\newcommand{\Prb}{\mathbf P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\val}{\operatorname{ord}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\disc}{\operatorname{Disc}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\acl}{\operatorname{acl}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\dl}{\dd\log}
+\newcommand{\Ht}{\mathcal H}
+\newcommand{\Vzero}{\mathrm{V}_0}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+
+\title[Bourgain's conjecture for the two-torus]{\large Bourgain's conjecture for the two-torus\\
+via Vojta's height inequality}
+\dedicatory{December 13, 2026}
+
+\begin{document}
+\begin{abstract}
+Using OpenAI's proof of Vojta's height inequality~\cite[Theorem A]{OpenAI},
+we prove Bourgain's conjecture in full for the standard flat two-torus.
+For each $1\le p<\infty$ we obtain $\|F\|_p\le C_p\|F\|_2$ for all
+Laplace eigenfunctions $F$, uniformly in the eigenvalue and for
+arbitrary complex Fourier coefficients.
+The arithmetic input to the moment estimate is a covering theorem
+for zero sums on a lattice circle. It suffices to control the primes
+in the ratios of all but two of the summands. We obtain the cover
+by comparing logarithmic differentials on fiber powers. We select
+valuation thresholds by maximizing the entropy of the labels with
+penalties for their size and for the mass discarded. We use orthogonality in the sum of a
+pair to control thresholds attained at precisely those two positions.
+\end{abstract}
+\makeatletter
+\begingroup
+\let\uppercasenonmath\@gobble
+\maketitle
+\markboth{\shorttitle}{\shorttitle}
+\endgroup
+\makeatother
+
+\section{Introduction}\label{sec:intro}
+
+Let $P_n$ consist of the lattice points on the circle $|x|^2=n$.
+Suppose $P_n$ is nonempty. Among trigonometric polynomials
+with spectrum in $P_n$ and $L^2$ norm one, how large can the $L^p$ norm
+be? For $p=\infty$ the maximum is $|P_n|^{1/2}$ by Cauchy--Schwarz,
+with equality at the origin for equal coefficients. Bourgain conjectured
+that for each finite $p$ the maximum is bounded independently of $n$
+\cite[(0.7)]{Bourgain}.
+
+Give $\T^2=\R^2/\Z^2$ Haar probability measure. Write
+\[
+ P_n=\{x\in\Z^2:|x|^2=n\},\qquad
+ F_a(t)=\sum_{x\in P_n}a_x\exp(2\pi i\, x\cdot t).
+\]
+These are the eigenfunctions of $-\Delta$ of eigenvalue $4\pi^2 n$.
+
+\pdfbookmark[2]{Theorem A. Uniform bounds on the two-torus}{main-result}
+\begin{mainthm}[Uniform bounds on the two-torus]\label[mainthm]{thm:main}
+For every $1\le p<\infty$ there is a constant
+$C_p$ such that, for every integer $n\ge1$ and all $a\in\C^{P_n}$,
+\begin{equation}\label{eq:main}
+ \norm{F_a}_{L^p(\T^2)}
+ \le C_p\left(\sum_{x\in P_n}|a_x|^2\right)^{1/2}.
+\end{equation}
+\end{mainthm}
+
+By Parseval the coefficient norm in \eqref{eq:main} equals
+$\norm{F_a}_2$. For $n=0$ the assertion holds with constant one.
+
+We use the empty-boundary case of the height inequality in OpenAI's
+preprint~\cite[Theorem A]{OpenAI}. Vojta formulated the general
+inequality in~\cite[Conjecture 2.3]{Vojta}. For a number field
+$E$ write $d(E)=\log|\disc E|/[E:\Q]$. We use absolute logarithmic heights.
+
+\pdfbookmark[2]{Theorem V0. OpenAI's height inequality}{height-input}
+\begin{heightthm}[OpenAI, empty boundary]\label[heightthm]{thm:v}
+Let $X$ be a smooth geometrically integral projective variety over a
+number field $K$, and $A$ an ample line bundle on $X$. For every
+integer $d\ge1$ and every $\eps>0$ there are a proper closed subset
+$Z\subsetneq X$ and a constant $C$ such that
+\begin{equation}\label{eq:v}
+ h_{K_X}(P)\le d(K(P))+\eps h_A(P)+C
+\end{equation}
+for all $P\in X(\qa)\setminus Z$ with $[K(P):K]\le d$.
+Here $K_X$ is the canonical bundle.
+\end{heightthm}
+
+\begin{proof}[Deduction from {\cite[Theorem A]{OpenAI}}]
+Take the boundary divisor to be empty. Then the truncated counting
+function vanishes and the log canonical bundle is $K_X$. A projective
+variety is proper and an ample line bundle is big. For real $\eps>0$
+one may apply the cited theorem with a smaller positive rational
+parameter, since $h_A$ is bounded below. The resulting bounded error
+is absorbed into $C$.
+\end{proof}
+
+\subsection{Two summands}
+Identify $(u,v)$ with $u+iv$. For $s\ne0$ there are at most two
+ordered representations $s=x+y$ with $x,y\in P_n$, since
+$2x\cdot s=|s|^2$. This proves the uniform fourth moment estimate.
+At higher moments we will again use a pair with prescribed sum.
+The difficulty is to find a second constraint which still allows
+the two summands to vary.
+
+Call a tuple $\mathbf x=(x_1,\ldots,x_m)$ \emph{nondegenerate} if
+$\sum_i x_i=0$ and no nonempty proper subsum vanishes.
+Set $d(x,y)=h(x/y)$ for $x,y\in P_n$, $n\ge1$, and write
+$\Ht(\mathbf x)=\max_{i,j} d(x_i,x_j)$. For $z\in\K^\times$,
+let $\Supp(z)$ consist of the rational primes below prime ideals
+of $\Z[i]$ at which $z$ has nonzero valuation. Put
+$w(S)=\sum_{p\in S}\log p$ for a finite set of rational primes $S$.
+
+\pdfbookmark[2]{Theorem B. A cover with two free summands}{cover-result}
+\begin{mainthm}[A cover with two free summands]\label[mainthm]{thm:cover}
+Fix an integer $m\ge6$, real numbers $0<c<C$,
+and positive sequences $(A_s)_{s\ge1}$ and $(\eta_s)_{s\ge1}$ with
+$\eta_s\to0$. There is an integer $K_*$ depending only on these data
+with the following property.
+
+Let $n\ge1$, $H\ge1$, and let $S_s$ be finite sets of rational
+primes with $w(S_s)\le A_sH$. Consider the nondegenerate tuples
+$\mathbf x\in P_n^m$ satisfying
+\begin{equation}\label{eq:pool}
+ cH\le\Ht(\mathbf x)\le CH,\qquad
+ w\left(\left(\bigcup_{j=3}^m\Supp(x_j/x_3)\right)
+              \setminus S_s\right)\le\eta_s H\quad(s\ge1).
+\end{equation}
+These tuples can be covered by at most $K_*$ conditions of the form
+\begin{equation}\label{eq:cover}
+ \sum_{j=3}^m c_j x_j\in\mathcal V(x_1,x_2).
+\end{equation}
+In each condition $c_3,\ldots,c_m\in\qa$ are not all equal. For every
+ordered pair $(x,y)\in P_n^2$ we have
+\begin{equation}\label{eq:fibercap}
+ \#\mathcal V(x,y)\le \Delta_m,\qquad
+ \Delta_m=\binom{2m-6}{m-3}.
+\end{equation}
+More precisely, each condition admits a single polynomial
+$Q(T,Y)\in\qa[T,Y]$ of degree $1\le D\le\Delta_m$ in $Y$.
+Writing $q_D(T)$ for its leading coefficient in $Y$, we may take
+\begin{equation}\label{eq:polyfiber}
+ \mathcal V(x,y)=\{-(x+y)v:v\in\qa,\ Q(x/y,v)=0\}
+\end{equation}
+when $x+y\ne0$ and $q_D(x/y)\ne0$, and the empty set otherwise.
+\end{mainthm}
+
+The coefficients and polynomials may depend on $n,H$ and the sets
+$S_s$. The same list must work for every tuple satisfying \eqref{eq:pool}.
+For $m=6,8,10,12$ the respective fiber bounds are $20$, $252$, $3432$
+and $48\,620$. The proof gives no explicit bound on the number $K_*$
+of conditions.
+
+There is no restriction on the growth of $A_s$.
+The union in \eqref{eq:pool} omits both
+$x_1/x_3$ and $x_2/x_3$. To see why this is possible, put
+$r=x_1/x_2$ and $z_j=x_j/x_3$ for $j\ge3$. We have
+\[
+ \left(\sum_{j=3}^m z_j\right)\left(\sum_{j=3}^m z_j^{-1}\right)
+       =2+r+r^{-1},\qquad
+ \Supp(r)\subseteq\bigcup_{j=3}^m\Supp(z_j).
+\]
+The equality follows by conjugation on the circle. The inclusion
+uses the minimum valuation principle at a Gaussian prime and at its
+conjugate. Thus the common factor in the two free summands disappears
+from both the equation and the support condition.
+
+\subsection{Moments and weights}
+For $m=2k$, taking all coefficients equal to one in
+\eqref{eq:main} gives
+\[
+ \#\{(x_1,\ldots,x_{2k})\in P_n^{2k}:
+          x_1+\cdots+x_k=x_{k+1}+\cdots+x_{2k}\}
+ \le C_{2k}^{2k}|P_n|^k .
+\]
+Xie and Zhang \cite[Theorems 1.1 and 1.2]{XZ} obtain this bound for
+$k=3$ and a weak $L^6$ estimate for arbitrary coefficients, which
+implies the strong estimates for $p<6$. In the induction below we
+start with the elementary fourth moment estimate.
+
+The following example explains the need to select the primes in
+\eqref{eq:pool} according to the weights.
+Suppose $n$ is the product of $r$ distinct primes $p\equiv1\bmod4$
+with $\log p\in[u,2u]$. Write $p=\pi_p\bar\pi_p$ in $\Z[i]$.
+Form $x$ by choosing independently one factor above each $p$, taking
+$\pi_p$ with probability $r^{-1/2}$ and $\bar\pi_p$ otherwise.
+Let $|a_x|^2$ be the probability of the resulting product $x$. For two
+independent points the expected number of differing choices is
+$2\sqrt r(1-r^{-1/2})$. By \eqref{eq:distance} their expected distance
+is of order $u\sqrt r$ as $r$ grows, whereas the set of all the
+primes has weight at least $ur$. Thus the full prime set can cost
+much more than the height scale of the points carrying the mass.
+
+\subsection{Outline of the proof}
+We prove \cref{thm:main} from \cref{thm:cover} in
+\cref{sec:local,sec:entropy,sec:analytic}. Suppose the $m$-th moment
+estimate fails and choose maximizing coefficients on a sequence of
+circles. A second variation puts a fixed proportion of the moment on
+tuples with comparable height diameters. We record some of the
+thresholds on the prime valuations. A threshold met at one position
+must be met at another. The entropy calculation counts a threshold
+at least twice, exactly the multiplicity allowed by the square norm
+of the coefficients. When only two positions meet the threshold, we
+leave that pair free in \cref{thm:cover}. Interpolation between
+orthogonality for the pair and the extremal moment bound gives a
+strict gain. The choice of thresholds makes the cost of the remaining
+primes small enough for \eqref{eq:pool}.
+
+We prove \cref{thm:cover} in \cref{sec:fields,sec:height,sec:rigidity}.
+If the covering numbers are unbounded, a generic tuple avoids every
+bounded family of conditions. Take $N$ copies over the same data.
+The common primes contribute at most $A_sH$ to the logarithmic root
+discriminant, while the primes outside the set cost at most
+$N\eta_sH$. After division by $N$, one can make both errors small
+by choosing $s$ first and $N$ second. Applied on a root cover,
+\cref{thm:v} then forces the coefficients of relative logarithmic
+differentials to have height $o(H)$. The circle identity splits into
+an identity of Laurent polynomials. Its factorization and a finite
+projective multiplication map give \eqref{eq:cover}.
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Heights and lattice circles}\label{sec:criterion}
+All logarithms are natural. We count ordered tuples. An estimate with
+subscripted parameters is uniform in the other data under discussion.
+In a contradiction sequence, $o(1)$ refers to the indicated limit.
+
+For $\alpha\in\qa$ write $h(\alpha)=h([1:\alpha])$. In a number field
+$E$ containing $\alpha$ this is
+\[
+ h(\alpha)=\frac1{[E:\Q]}\sum_v [E_v:\Q_v]\log\max(1,|\alpha|_v),
+\]
+using the absolute values extending the standard ones on $\Q$.
+Here $\Q_v$ means the completion at the place below $v$.
+We use the product formula, $h(\alpha^{-1})=h(\alpha)$ for $\alpha\ne0$,
+$h(\alpha\beta)\le h(\alpha)+h(\beta)$, and
+$h(\sum_{\nu=1}^s\alpha_\nu)\le\log s+\sum_\nu h(\alpha_\nu)$.
+We will also use the bound
+\begin{equation}\label{eq:root}
+ h(\alpha)\le h([a_0:\cdots:a_D])+\log(2D)
+ \quad\text{if }\ \sum_{j=0}^D a_j\alpha^j=0,\quad D\ge1,\quad a_D\ne0.
+\end{equation}
+Indeed, at each place where $|\alpha|_v>1$, divide the equation by
+$a_D\alpha^{D-1}$. Bound the resulting sum by the largest local
+coefficient ratio, with a factor $D$ at archimedean places, and sum
+using the product formula. The displayed slightly weaker bound suffices.
+
+\subsection{Valuations of a lattice circle}
+Assume $P_n\ne\varnothing$. For each split prime $p\mid n$, fix
+$p=\pi_p\bar\pi_p$ and put $e_p=v_p(n)$. Unique factorization gives
+\begin{equation}\label{eq:gcoord}
+ x=\epsilon_x c_n \prod_{\substack{p\mid n\\p\equiv1\bmod4}}
+ \pi_p^{a_p(x)}\bar\pi_p^{e_p-a_p(x)},\qquad
+ 0\le a_p(x)\le e_p,\quad \epsilon_x\in\{1,-1,i,-i\}.
+\end{equation}
+The prime above $2$ and the inert primes have fixed exponents and are
+absorbed in $c_n$. The two complex embeddings of $\K$ define a single
+archimedean place. At this place $|x/y|=1$ since $|x|^2=|y|^2=n$.
+At each split prime the valuations of the ratio are opposite integers.
+Consequently
+\begin{equation}\label{eq:distance}
+ d(x,y)=\frac12\sum_p |a_p(x)-a_p(y)|\log p .
+\end{equation}
+This is a pseudometric, with zero distance precisely for unit multiples.
+
+\begin{lemma}\label[lemma]{lem:circle}
+In a zero-sum tuple on $P_n$, the minimum and maximum of
+$(a_p(x_i))_{i=1}^m$ each occur at least twice. For a nondegenerate tuple
+of length $m\ge4$, with $z_j=x_j/x_3$ for $3\le j\le m$ and $r=x_1/x_2$,
+one has
+\begin{align}
+ \Supp(r)&\subseteq\bigcup_{j=3}^m\Supp(z_j),\label{eq:supp}\\
+ UU'&=2+r+r^{-1},\qquad
+ U=\sum_{j=3}^m z_j,\qquad U'=\sum_{j=3}^m z_j^{-1},\label{eq:circle}\\
+ x_2/x_3&=-U/(1+r),\qquad x_1/x_3=-rU/(1+r).\label{eq:reconstruct}
+\end{align}
+\end{lemma}
+\begin{proof}
+If the smallest valuation at $\pi_p$ occurred once, division by that
+power and reduction modulo $\pi_p$ would leave exactly one nonzero
+term. Apply this also at $\bar\pi_p$ to obtain the maximum assertion.
+If all entries from the third onward have the same valuation, the
+first two must have equal valuations, proving \eqref{eq:supp}.
+Nondegeneracy gives $x_1+x_2\ne0$. Since every $z_j$ and each
+$x_i/x_3$ has conjugate equal to its inverse, multiplying
+$U=-(x_1+x_2)/x_3$ by its conjugate proves \eqref{eq:circle}.
+Solving the sum for $x_2/x_3$ proves \eqref{eq:reconstruct}.
+\end{proof}
+
+\section{Extremizers and localization in height}\label{sec:local}
+
+\subsection{Moment induction}
+For $m=2k$, orthogonality expresses $\norm{F_a}_m^m$ as a sum over
+$x_1+\cdots+x_k=x_{k+1}+\cdots+x_m$ with conjugates on the last $k$
+coefficients. Replacing each coefficient by its modulus majorizes
+this sum. Majorizing once more by
+$b_x=\max(|a_x|,|a_{-x}|)$ costs at most a factor $\sqrt2$ in the
+coefficient norm. It suffices to bound
+\[
+ B_m(n)=\max\{\norm{F_a}_m:a_x=a_{-x}\ge0,\ \norm a_2=1\}
+\]
+on nonempty circles. For these coefficients $F_a$ is real and the
+moment equals the sum of $\prod_i a_{x_i}$ over zero-sum tuples.
+
+For a nonzero $s\in\Z^2$, the equations $x+y=s$ and $x,y\in P_n$
+have at most two ordered solutions. Indeed $2x\cdot s=|s|^2$ cuts out a
+line on the circle. For $m=4$, orthogonality and Cauchy--Schwarz give
+\[
+ \norm{F_a}_4^4=\sum_s\left|\sum_{x+y=s}a_xa_y\right|^2
+ \le\norm a_2^4+2\sum_{x,y}|a_xa_y|^2\le3\norm a_2^4.
+\]
+The first term bounds the contribution of $s=0$ by Cauchy--Schwarz.
+
+Fix an even $m\ge6$. Assume the uniform bound through $m-2$ and
+suppose there is a sequence with $B=B_m(n)\to\infty$. For each circle
+choose a maximizer $a$, which exists by compactness. Write $\mu(x)=a_x^2$.
+Define an exchangeable probability law on zero-sum tuples by
+\begin{equation}\label{eq:law}
+ \Prb(X_1=x_1,\ldots,X_m=x_m)=B^{-m}\prod_{i=1}^m a_{x_i}
+ \quad\text{if }\ \sum_i x_i=0.
+\end{equation}
+For each proper zero subsum of size $j$, necessarily $2\le j\le m-2$,
+the total weight of tuples with this subsum is
+$(\int F_a^j)(\int F_a^{m-j})$. It is $O_m(1)$ by the induction
+hypothesis and monotonicity of norms, including for odd $j$.
+The union bound gives
+\begin{equation}\label{eq:deg}
+ \Prb(\mathbf X\ \text{degenerate})=O_m(B^{-m}).
+\end{equation}
+
+\begin{lemma}[Variation at the maximum]\label[lemma]{lem:variation}
+Each $X_i$ has law $\mu$. For any real even function $f$ on $P_n$,
+\begin{equation}\label{eq:variation}
+ \E f(X_1)f(X_2)\le
+ \frac{\E_\mu f^2+(m-2)(\E_\mu f)^2}{m-1}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For small real $t$ of either sign, $a_x(1+tf(x))$ is admissible
+after normalization, including at zero coefficients. Maximality gives
+\[
+ \E\prod_{i=1}^m(1+tf(X_i))
+ \le (1+2t\E_\mu f+t^2\E_\mu f^2)^{m/2}.
+\]
+There is equality at $t=0$. The linear terms agree. Both marginal
+laws are even by simultaneous negation, so agreement on even functions
+gives equality of the laws. Comparing the quadratic coefficients gives
+$\binom m2\E f(X_1)f(X_2)\le
+(m/2)\E_\mu f^2+(m(m-2)/2)(\E_\mu f)^2$.
+\end{proof}
+
+\subsection{Selecting one height scale}
+\begin{lemma}\label[lemma]{lem:localized}
+Along the contradiction sequence there exist centers $x_0\in P_n$,
+radii $H\to\infty$ and constants $c_0,C_0,\delta_0>0$ depending only on
+$m$ such that the event
+\begin{equation}\label{eq:omega}
+ \Omega=\{\mathbf X\ \text{nondegenerate},\
+       \max_i d(X_i,x_0)\le C_0H,\ \Ht(\mathbf X)\ge c_0H\}
+\end{equation}
+has probability at least $\delta_0$ for all sufficiently large indices.
+\end{lemma}
+\begin{proof}
+Fix $0<\alpha<1/(4(m-2))$ and let $H$ be the smallest radius of a
+closed ball with center in $P_n$ and $\mu$-mass at least $1-\alpha$.
+Let $A$ be such a ball, with center $x_0$. It is even. By the marginal
+identity and H\"older's inequality,
+\[
+ (1-\alpha)B\le\mu(A)B
+ =B^{1-m}\int_{\T^2} F_{a\one_A}F_a^{m-1}
+ \le\norm{F_{a\one_A}}_m\le\sqrt{|A|}.
+\]
+For bounded $H$, the ratios $x/x_0$ for $x\in A$ range over a fixed
+finite set. This follows either from Northcott's theorem or directly
+from \eqref{eq:distance}, which bounds the primes and exponents in
+the ratio. Thus $H\to\infty$.
+
+For each split $p$ and $1\le t\le e_p$ retain the test
+$\one_{\{a_p\ge t\}}$ independently with probability
+$1-\exp(-\log p/(2H))$. The probability that $x,y$ have identical
+retained values is $\exp(-d(x,y)/H)$. Apply \eqref{eq:variation} to
+each cell indicator of a fixed test partition, sum over cells, subtract
+from one and average over the tests. This yields
+\begin{equation}\label{eq:spread}
+ \E[1-e^{-d(X_1,X_2)/H}]
+ \ge\frac{m-2}{m-1}\E_{\mu\otimes\mu}[1-e^{-d(x,y)/H}].
+\end{equation}
+Every ball of radius $H/2$ has mass below $1-\alpha$. The right
+side is therefore at least
+$b=\alpha(1-e^{-1/2})(m-2)/(m-1)>0$.
+Choose $c_0>0$ with $1-e^{-c_0}<b/2$. Then
+$\Prb(d(X_1,X_2)\ge c_0H)\ge b/2$.
+
+We next control the upper tail. There is a fixed $D_m>1$ such that
+if all but two entries of a nondegenerate tuple lie within $R\ge1$
+of $x_0$, then all lie within $D_mR$. Relabel the two entries as
+$1,2$. Each $h(z_j)\le2R$. By \eqref{eq:circle} both $U,U'$ have
+height $O_m(R)$ and $r$ solves $r^2+(2-UU')r+1=0$.
+Equations \eqref{eq:root} and \eqref{eq:reconstruct} give the same bound for
+$h(r)$ and $h(x_i/x_3)$ for $i=1,2$. The triangle inequality finishes
+the claim.
+
+Put $\beta(R)=\mu\{x:d(x,x_0)>R\}$ and let $K_R$ count entries
+outside that ball. On nondegenerate tuples $K_{D_mR}>0$ implies
+$K_R\ge3$, hence $K_{D_mR}\le K_R(K_R-1)/2$ there. By
+\eqref{eq:deg}, \eqref{eq:variation} and exchangeability,
+\[
+ \beta(D_mR)\le\frac12\beta(R)+\frac{m-2}{2}\beta(R)^2
+                      +O_m(B^{-m}).
+\]
+For $\beta(R)\le\alpha$ the quadratic expression is at most
+$5\beta(R)/8$. Starting at $R=H$, a fixed number of iterations
+gives a $C_0$ such that $m\beta(C_0H)<b/4$ for large indices.
+Subtracting this probability and \eqref{eq:deg} from the lower
+bound $b/2$ proves the assertion, for instance with $\delta_0=b/8$.
+\end{proof}
+
+\section{Selecting valuation tests by entropy}\label{sec:entropy}
+
+Let $P=\Prb(\,\cdot\,\mid\Omega)$. We restrict $\Omega$ to the
+support of $P$, namely the tuples with $\prod_i a_{x_i}>0$.
+This leaves all probabilities and weighted sums unchanged.
+For a finite random variable $Y$ let
+$\HH(Y)=-\sum_y p_y\log p_y$ with $0\log0=0$.
+Conditional entropy is the average over the conditioning variable,
+and $\II(Y;Z\mid U)=\HH(Y\mid U)-\HH(Y\mid Z,U)$.
+The chain rule follows by factoring a joint probability into conditional
+probabilities. Conditioning decreases entropy by concavity of
+$-t\log t$. We will use these facts also for vector-valued variables.
+
+\subsection{Tests and their incidence sets}
+For each split $p$ use the following tests, keeping only nonempty
+ranges of the positive integer $t$,
+\[
+ \begin{array}{ll}
+ b(x)=\one_{\{a_p(x)\ge a_p(x_0)+t\}}, &1\le t\le e_p-a_p(x_0),\\
+ b(x)=\one_{\{a_p(x)\le a_p(x_0)-t\}}, &1\le t\le a_p(x_0).
+ \end{array}
+\]
+Write $\mathcal D$ for their finite set and $p_b=p$, $w_b=\log p_b$.
+For each entry of a tuple in $\Omega$,
+\begin{equation}\label{eq:tests}
+ \sum_{b\in\mathcal D}w_b b(x)=2d(x,x_0)\le2C_0H.
+\end{equation}
+By \cref{lem:circle} the set $I_b=\{i:b(X_i)=1\}$ never has size one.
+
+Take $R\subseteq\mathcal D$. Define
+\[
+ T_i=\{b\in R:b(X_i)=1\},\qquad
+ Y_A=\{b\in R:I_b=A\}\quad (A\subseteq [m],\ |A|\ge2).
+\]
+Here $[m]=\{1,\ldots,m\}$. The vector $Y=(Y_A)_A$ and the vector of
+all $T_i$ determine each other, since unlisted tests of $R$ are
+inactive. Put $Y_i^*=(Y_A:i\in A)$ and
+\begin{equation}\label{eq:SDG}
+ S=\sum_i\HH(T_i),\qquad D=\sum_i\E|T_i|,\qquad
+ G=\sum_i\HH(Y_i^*)-2\HH(Y).
+\end{equation}
+Given $T_i$, each member has at most $2^{m-1}$ possible incidence
+sets. Also $Y_i^*$ determines $T_i$. Consequently
+\begin{equation}\label{eq:row}
+ S\le2\HH(Y)+G\le S+(m-1)(\log2)D.
+\end{equation}
+
+\begin{lemma}[Entropy of labels shared by two positions]\label[lemma]{lem:entropy}
+Let $\mathcal E$ be the set of unordered pairs in $[m]$,
+$M=\binom m2$, and $Y_{-e}=(Y_A:A\ne e)$. For every law on $\Omega$,
+\begin{equation}\label{eq:decomp}
+ G\ge0,\qquad
+ \HH(Y)\le (1+2M)G+\sum_{e\in\mathcal E}\HH(Y_e\mid Y_{-e}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $U=(Y_A:|A|\ge3)$ and $V=(Y_e:e\in\mathcal E)$.
+Write $U_i,V_i$ for the corresponding lists at position $i$.
+In a common order of the components of $U$, the chain rule in each
+row conditions on a subset of the preceding components. Each component
+appears in at least three rows. Thus
+$\sum_i\HH(U_i)\ge3\HH(U)$.
+Also $\HH(V_i\mid U_i)\ge\HH(V_i\mid U)$. Hence
+\[
+ G\ge\HH(U)+G_2,\qquad
+ G_2=\sum_i\HH(V_i\mid U)-2\HH(V\mid U).
+\]
+For any edge order, $G_2$ is a sum of nonnegative differences
+\[
+ \HH(Y_e\mid U,V_{i,<e})-\HH(Y_e\mid U,V_{<e}),
+ \qquad e\in\mathcal E,\ i\in e,
+\]
+where $<e$ denotes earlier edges. This uses the fact that each
+edge occurs exactly twice.
+
+Fix $e=\{i,j\}$ and put $A_i=(Y_f:f\ni i,\,f\ne e)$.
+Order first the edges of $A_i$, then $e$. No edge of $A_i$ meets
+$j$, so the difference in row $j$ at $e$ is
+$\II(Y_e;A_i\mid U)\le G_2$.
+With $e$ last, the difference in row $i$ gives
+$\HH(Y_e\mid U,A_i)-\HH(Y_e\mid Y_{-e})\le G_2$.
+Adding yields $\HH(Y_e\mid U)\le\HH(Y_e\mid Y_{-e})+2G_2$.
+Now use $\HH(Y)\le\HH(U)+\sum_e\HH(Y_e\mid U)$.
+\end{proof}
+
+\subsection{Selection of the thresholds}
+For $P(E)>0$ use the subscript $E$ for the law $P(\cdot\mid E)$.
+Fix $\lambda,L>0$ depending only on $m$ to be specified in
+\cref{sec:close}. Maximize over events $E\subseteq\Omega$ of positive
+$P$-probability and over all $R\subseteq\mathcal D$ the quantity
+\begin{equation}\label{eq:objective}
+ \Phi(E,R)=S_E-\lambda D_E-L\log(1/P(E)).
+\end{equation}
+There are finitely many choices. Fix a maximizer and set
+$\ell=\log(1/P(E))$. Comparing with $(\Omega,\varnothing)$ gives
+$S_E-\lambda D_E\ge L\ell$.
+
+\begin{lemma}[Common sets of primes after conditioning]\label[lemma]{lem:selection}
+Discard all tuples of $P$-probability zero before maximizing \eqref{eq:objective}.
+For the maximizing $E,R$ there exist $E'\subseteq E$ with
+$P(E'\mid E)\ge 19/20$, fixed sequences $A_s>0$, $\eta_s\to0$
+depending only on $m,\lambda$, and prime sets $S_i(t,s)$ depending
+on the row $i$ and its label $t$, with the following properties.
+For each $\mathbf x\in E'$ and every $s\ge1$,
+\begin{align}
+ \sum_{i=1}^m w(S_i(T_i,s))&\le A_s H,\label{eq:poolcost}\\
+ \sum_{i=1}^m w\big(\Supp(x_i/x_0)\setminus S_i(T_i,s)\big)
+   &\le\eta_s H.\label{eq:pooltail}
+\end{align}
+Moreover,
+\begin{equation}\label{eq:lowerentropy}
+ S_{E'}-\lambda D_{E'}\ge L\ell-O_{m,L}(1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Every label $t$ attained by $T_i$ on $E$ satisfies $P(E\cap\{T_i=t\})>0$.
+For each such $t$ and $b\notin R$ put $q_{ib}(t)=P(b(X_i)=1\mid E,T_i=t)$.
+Adding $b$ to $R$ cannot increase \eqref{eq:objective}.
+The new label is equivalent to the old label paired with this bit, so
+\begin{equation}\label{eq:greedy}
+ \sum_i \E_E h_2(q_{ib}(T_i))\le
+ \lambda\sum_i\E_E b(X_i),\qquad
+ h_2(q)=-q\log q-(1-q)\log(1-q).
+\end{equation}
+For $u>0$ let $S_i(t;u)$ consist of the primes of tests in $t$ and of
+tests $b\notin R$ with $q_{ib}(t)\ge e^{-u}$. Taking the conditional
+expectation of \eqref{eq:tests} at $T_i=t$ gives
+$w(S_i(t;u))\le2C_0e^uH$. Multiple tests at the same prime only
+enlarge this upper bound.
+
+Let $R_u$ be the sum, over all rows, of $w_b b(X_i)$ for
+$b\notin R$ with $q_{ib}(T_i)<e^{-u}$. Since $h_2(q)\ge q\log(1/q)$,
+multiplying \eqref{eq:greedy} by $w_b$ and summing gives
+$\E_E R_u\le 2m C_0\lambda H/u$. If a prime of $x_i/x_0$ is absent
+from $S_i(T_i;u)$, at least one active threshold at that prime is
+counted by $R_u$. Choose
+\[
+ \eta_s=2^{-s},\qquad u_s=40m C_0\lambda\,4^s,\qquad
+ A_s=2m C_0e^{u_s},\qquad S_i(t,s)=S_i(t;u_s).
+\]
+Markov's inequality gives $P(R_{u_s}>\eta_sH\mid E)\le2^{-s}/20$.
+Their union has probability at most $1/20$. Take its complement in
+$E$ for $E'$. This proves both prime bounds simultaneously for all $s$.
+
+To check the entropy cost, set $q=P(E'\mid E)$ and
+$J_F=S_F-\lambda D_F$ for the fixed tests. If $q=1$ the conclusion is
+immediate. Otherwise set $E''=E\setminus E'$. Revealing the event
+indicator in each row costs at most $\log2$, whence
+\[
+ J_E\le m\log2+qJ_{E'}+(1-q)J_{E''}.
+\]
+Maximality gives $J_{E''}\le J_E+L\log(1/(1-q))$. Therefore
+\[
+ J_{E'}\ge J_E-
+ \frac{m\log2+L(1-q)\log(1/(1-q))}{q}\ge L\ell-O_{m,L}(1).
+\]
+The penalty in \eqref{eq:objective} prevents a small discarded event
+from carrying an uncontrolled share of the objective.
+\end{proof}
+
+
+\section{From a finite cover to the moment bound}\label{sec:analytic}
+
+Until the end of this section assume \cref{thm:cover}. Use the
+law $P(\cdot\mid E')$ for all entropies and probabilities of labels.
+The sets $S_i(t,s)$ remain those selected using $P(\cdot\mid E)$.
+Write $Z$ for the unnormalized weight of $E'$. By
+\cref{lem:localized,lem:selection},
+\begin{equation}\label{eq:masslower}
+ Z=B^m\Prb(\Omega)P(E)P(E'\mid E)\ge (19/20)\delta_0 B^m e^{-\ell}.
+\end{equation}
+Fix $e\in\mathcal E$, relabeling it as $\{1,2\}$. Put
+$W=Y_{-e}$ and $J=Y_e$. For $W=w$, the row labels $T_i$ for $i\ge3$
+are fixed. For $i=1,2$ they are the disjoint unions of a fixed set
+with $J$. Thus distinct values of $J$ give disjoint cells in each
+of the first two rows.
+
+For $W=w$ let $S_s$ be the union of $S_i(T_i,s)$ for $i=3,\ldots,m$.
+A prime outside $S_s$ appearing in a ratio $x_i/x_3$ must occur in
+$x_i/x_0$ or $x_3/x_0$. Taking unions before summing over primes,
+\eqref{eq:poolcost} and \eqref{eq:pooltail} give \eqref{eq:pool} with
+$c=c_0$, $C=2C_0$ and the sequences just chosen. Consequently the
+same list of at most $K_*$ covering conditions works for \emph{every}
+value of $J$ at this fixed $w$. The value of $K_*$ is uniform in
+$w$, $n$ and the weights.
+
+\subsection{Normalization and interpolation}
+For a label $t$ of positive mass put
+\[
+ \nu_i(t)=\sum_{x\in P_n:T_i(x)=t}a_x^2,\qquad
+ f_{i,t}(x)=\frac{a_x\one_{\{T_i(x)=t\}}}{\sqrt{\nu_i(t)}} .
+\]
+Here $T_i(x)=\{b\in R:b(x)=1\}$ is defined on the full circle.
+Each $\nu_i$ is a probability distribution on all row labels.
+Each $f_{i,t}$ has $\ell^2$ norm one. Neither quantity is computed
+by restricting the original coefficient vector to the good event.
+For $(W,J)=(w,j)$ let $t_i(w,j)$ be its row labels and define
+\begin{align}
+ Z_{w,j}&=\sum_{\mathbf x\in E':(W,J)=(w,j)}\prod_i a_{x_i},\nonumber\\
+ A_{w,j}&=\frac{Z_{w,j}}{\prod_i\sqrt{\nu_i(t_i(w,j))}}
+ =\sum_{\mathbf x\in E':(W,J)=(w,j)}
+                       \prod_i f_{i,t_i(w,j)}(x_i).
+ \label{eq:normalized}
+\end{align}
+Only positive-weight cells are used in these formulas.
+
+For $m\ge8$ put $q=2\lfloor m/4\rfloor$. Then $m/3<q\le m/2$.
+Choose $\theta$ and $s$ by
+\begin{equation}\label{eq:theta}
+ \frac3m=\frac{\theta}{2}+\frac{1-\theta}{q},\qquad
+ \frac1s=1-\frac{\theta}{2}.
+\end{equation}
+For $m=6$ use $\theta=1$, $s=2$. In both cases $0<\theta\le1$.
+
+\begin{lemma}[Interpolation with two free summands]\label[lemma]{lem:gain}
+For every finite vector $\gamma=(\gamma_j)_j$ of nonnegative numbers,
+\begin{equation}\label{eq:interp}
+ \sum_j\gamma_j A_{w,j}\le
+ C_{m,K_*} B^{m-2\theta}\norm{\gamma}_{\ell^s}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Treat one condition \eqref{eq:cover} and sum the resulting upper bounds.
+All weights are nonnegative, so overlaps cause no difficulty. Write
+$f_{i,j}=f_{i,t_i(w,j)}$ for $i=1,2$ and $f_i=f_{i,t_i(w,j)}$
+for $i\ge3$.
+
+Let $\Lambda\subseteq\qa^2$ be the additive group generated by the
+frequencies below. Give $\Lambda$ the discrete topology. It is finitely
+generated and torsion free, hence free abelian. On its compact dual
+$\widehat\Lambda$ use Haar probability measure and write
+$\chi_\xi(\omega)=\omega(\xi)$ for $\xi\in\Lambda$.
+The integral of a product of characters is one if its
+frequencies sum to zero, and zero otherwise. Thus computations of even
+moments depend only on additive relations among their frequencies.
+
+For the first pair set
+\[
+ G_j=\sum_{\substack{x,y\in P_n\\ x+y\ne0}}
+ f_{1,j}(x)f_{2,j}(y)
+ \sum_{v\in\mathcal V(x,y)}\chi_{(x+y,-v)} .
+\]
+For $i\ge3$ put $L_i=\sum_{x\in P_n}f_i(x)\chi_{(x,c_i x)}$.
+The integral of $(\sum_j\gamma_jG_j)\prod_{i=3}^m L_i$ counts,
+with their weights, all tuples satisfying the prescribed row cells,
+the zero-sum identity and the chosen condition. Dropping any other
+restrictions only increases this count. The exclusion $x+y=0$ is
+legitimate by nondegeneracy.
+
+For any fixed output frequency of the first pair, its nonzero first
+component determines at most two ordered pairs $(x,y)$ on the circle.
+Each such pair belongs to at most one $j$ by disjointness in the first
+row. By \eqref{eq:fibercap} each pair gives at most $\Delta_m$ second
+components.
+Cauchy--Schwarz at each output frequency and Parseval now give, even
+for complex $\gamma$,
+\begin{equation}\label{eq:L2pair}
+ \left\|\sum_j\gamma_jG_j\right\|_2^2
+ \le 2\Delta_m\sum_j|\gamma_j|^2
+       \sum_{x,y}f_{1,j}(x)^2 f_{2,j}(y)^2
+ =2\Delta_m\norm\gamma_2^2.
+\end{equation}
+When $m\ge8$, expand the even moment $\norm{G_j}_q^q$ and discard the
+equation in the second frequency. Each of the $q$ pair occurrences has
+at most $\Delta_m$ choices of $v$. Restoring also the pairs of sum zero,
+positivity gives
+\[
+ \norm{G_j}_q\le \Delta_m\norm{F_{f_{1,j}}F_{f_{2,j}}}_{L^q(\T^2)}
+ \le \Delta_m\norm{F_{f_{1,j}}}_{2q}\norm{F_{f_{2,j}}}_{2q}
+ \le 2\Delta_m B^2 .
+\]
+The last inequality uses $2q\le m$ and the even majorant at the start of
+\cref{sec:local}. The triangle inequality gives the $\ell^1\to L^q$
+bound with this norm. Riesz--Thorin interpolation with
+\eqref{eq:L2pair} at \eqref{eq:theta} yields
+\begin{equation}\label{eq:Ginterp}
+ \left\|\sum_j\gamma_jG_j\right\|_{m/3}
+ \le (2\Delta_m)^{1-\theta/2}B^{2-2\theta}\norm\gamma_s .
+\end{equation}
+For $m=6$ this follows directly from \eqref{eq:L2pair}.
+
+Choose indices $a,b\ge3$ with $c_a\ne c_b$.
+If $u+v=c_a u+c_b v=0$ then $u=v=0$. Taking $u$ and $v$ to
+be the two signed sums of frequencies in the moment expansion gives
+\[
+ \norm{L_a L_b}_m^m
+   =\norm{F_{f_a}}_m^m\norm{F_{f_b}}_m^m .
+\]
+This proves the needed factorization also for coefficients outside
+$\K$. Each remaining $\norm{L_i}_m$ equals $\norm{F_{f_i}}_m$.
+Apply H\"older with exponent $m/3$ for \eqref{eq:Ginterp} and exponent
+$m$ for the product $L_aL_b$ and the $m-4$ individual factors.
+Since $3/m+(m-3)/m=1$, the power of $B$ is
+$2-2\theta+2+(m-4)=m-2\theta$. Summing over the cover proves
+\eqref{eq:interp}.
+\end{proof}
+
+\subsection{Restoring arbitrary weights}
+Let $p_{w,j}=Z_{w,j}/Z$ and let $p(j\mid w)$ be its conditional masses.
+These are the probabilities of the labels under $P(\cdot\mid E')$.
+By $\ell^s$ duality in \cref{lem:gain} and $s'=2/\theta$,
+\begin{equation}\label{eq:dual}
+ \bigg(\sum_j A_{w,j}^{s'}\bigg)^{1/s'}\le C_{m,K_*}B^{m-2\theta}.
+\end{equation}
+Since the vector $A_{w,\cdot}$ is nonnegative, the restriction on
+$\gamma$ in \eqref{eq:interp} does not affect duality.
+Abbreviate $p_j=p(j\mid w)$. Jensen's inequality gives
+\begin{align*}
+ \sum_j p_j\log A_{w,j}
+ &=\frac1{s'}\sum_j p_j\log\frac{A_{w,j}^{s'}}{p_j}
+           +\frac1{s'}\sum_j p_j\log p_j\\
+ &\le(m-2\theta)\log B+\log C_{m,K_*}
+                  -\frac{\theta}{2}\HH(J\mid W=w).
+\end{align*}
+On the other hand \eqref{eq:normalized} gives the exact identity
+\begin{equation}\label{eq:gibbs}
+ \log Z=\HH(W,J)+\E\log A_{W,J}
+                  +\frac12\sum_i\E\log\nu_i(T_i).
+\end{equation}
+If $p_i$ denotes the current law of $T_i$, Jensen's inequality applied
+to $\nu_i(t)/p_i(t)$ on its support gives
+$\E\log\nu_i(T_i)\le-\HH(T_i)$. Averaging the preceding estimate
+over $w$ and inserting it into \eqref{eq:gibbs} gives
+\[
+ \log Z\le (m-2\theta)\log B+\log C_{m,K_*}
+           +\HH(Y)-\frac{\theta}{2}\HH(Y_e\mid Y_{-e})-\frac S2 .
+\]
+This calculation requires no independence of the labels. Combining
+\eqref{eq:masslower} and \eqref{eq:row} yields, simultaneously for all
+$e\in\mathcal E$,
+\begin{equation}\label{eq:penultimate}
+ 2\theta\log B+\frac G2+\frac{\theta}{2}\HH(Y_e\mid Y_{-e})
+ \le c_mD+\ell+O_{m,K_*}(1),\qquad c_m=\frac{m-1}{2}\log2 .
+\end{equation}
+
+\subsection{Closing the induction}\label{sec:close}
+By \eqref{eq:row} and \cref{lem:entropy},
+\[
+ S\le(3+4M)G+2\sum_{e\in\mathcal E}\HH(Y_e\mid Y_{-e}).
+\]
+Average \eqref{eq:penultimate} over the $M$ pairs. With
+\[
+ \sigma_m=\min\left\{\frac{1}{2(3+4M)},\,\frac{\theta}{4M}\right\}
+\]
+one obtains
+\begin{equation}\label{eq:whole}
+ 2\theta\log B+\sigma_m S\le c_mD+\ell+O_{m,K_*}(1).
+\end{equation}
+The coefficients $\theta,\sigma_m,c_m$ depend only on $m$. Thus at
+the outset of \eqref{eq:objective} we may and do choose
+\[
+ \lambda=(c_m+1)/\sigma_m,\qquad L=2/\sigma_m.
+\]
+These choices fix the sequences in \cref{lem:selection} before
+any covering constant is invoked. Only the additive constant in
+\eqref{eq:whole} depends on the size of the cover.
+Using \eqref{eq:lowerentropy} gives
+\begin{equation}\label{eq:end}
+ 2\theta\log B+D+\ell\le O_m(1).
+\end{equation}
+As $D,\ell\ge0$, this contradicts $B\to\infty$.
+This proves the induction step subject to \cref{thm:cover}.
+
+\begin{remark}[The first exponents]
+For $m=6$ the pair estimate uses only orthogonality, and the exponent
+of $B$ in \eqref{eq:interp} is $4$. For $m=8$ and $m=10$ one has
+$q=4$ in both cases. The values of $\theta$ are $1/2$ and $1/5$,
+respectively. In particular the tenth moment uses
+$\ell^{10/9}\to L^{10/3}$ for the pair operator, gives $B^{48/5}$
+in \eqref{eq:interp}, and gains $\HH(Y_e\mid Y_{-e})/10$ in
+\eqref{eq:penultimate}. Only strict positivity of the gain is
+needed for each fixed $m$.
+\end{remark}
+
+
+\section{Generic tuples on a fiber power}\label{sec:fields}
+
+To prove \cref{thm:cover} we argue by contradiction. We choose a
+tuple avoiding every cover of bounded complexity. We then need $N$
+copies which are generic over the same parameters. The point of
+\cref{lem:copies} is that every estimate on the original tuple
+survives on each copy, including lower bounds on heights.
+
+\subsection{Families of unbounded covering number}\label{sec:contrafamily}
+Fix the parameters $m,c,C,(A_s),(\eta_s)$ in \cref{thm:cover}.
+We allow only conditions of the form \eqref{eq:cover} with the
+polynomial description \eqref{eq:polyfiber}, including its degree
+bound and its convention for empty fibers. The complexity of a cover
+is its number of conditions. A collection of bounded height diameter
+has a bound on this complexity
+depending only on the diameter and $m$. Indeed the ratios
+$x_j/x_3$ range over a finite set in $\K$ by \eqref{eq:distance}.
+For each possible list of ratios at $3,\ldots,m$ choose
+$c_3=1$, $c_4=\cdots=c_m=0$ and take
+$Q(T,Y)=(\sum_{j=3}^m z_j)Y-1$. Its leading coefficient cannot
+vanish on a nondegenerate tuple.
+
+If the theorem fails, we can therefore take data indexed by
+$k\ge1$, with heights $H_k\to\infty$ and finite nonempty collections
+$\mathcal X_k$ satisfying \eqref{eq:pool}, whose minimal complexities
+tend to infinity. Choose a nonprincipal ultrafilter $\mathcal U_0$
+on the positive integers. A subset $A$ of
+$\mathcal I=\{(k,\mathbf x):\mathbf x\in\mathcal X_k\}$ is called
+small here if, for some fixed $K$, its sections $A_k$ admit covers
+of complexity at most $K$ for $\mathcal U_0$-almost every $k$.
+The conditions may vary with $k$. Small sets form a proper ideal,
+since complexities are subadditive under finite unions. The complements
+extend to an ultrafilter $\mathcal U$ on $\mathcal I$. It projects to
+$\mathcal U_0$ because the preimage of every $\mathcal U_0$-null set
+is small. In particular, no member of $\mathcal U$ is small.
+
+We recall the sequence convention to make the quantifiers explicit.
+Two sequences indexed by $\mathcal I$ agree in the ultraproduct if
+their equality set belongs to $\mathcal U$. A property holds almost
+everywhere if its truth set belongs to the relevant ultrafilter.
+Finite intersections preserve this property. A sequence is $O(H)$
+if its absolute value is at most a fixed multiple of $H_k$ almost
+everywhere. It is $o(H)$ if this holds for every positive multiple,
+with the truth set allowed to depend on the multiple.
+The field $\mathcal K=\prod_{\mathcal U}\qa$ is algebraically closed.
+Indeed any fixed polynomial of positive degree in this field can be
+solved coordinate by coordinate wherever its leading coefficient
+is nonzero.
+
+Inside $\mathcal K$ use the following subfields, with degrees taken
+over $\Q$:
+\begin{align*}
+ \Bf&=\{[b_k]: b_k\text{ depends only on }k,\quad
+             \deg b_k=O(1),\ h(b_k)=O(H)\},\\
+ \Lf&=\{[u_{k,\mathbf x}]:\deg u_{k,\mathbf x}=O(1),\
+                                  h(u_{k,\mathbf x})=o(H)\}.
+\end{align*}
+The degree bound on a compositum is at most the product of the degree
+bounds, and the elementary height inequalities give closure under
+field operations. Both fields are algebraically closed by
+\eqref{eq:root} and the coordinatewise degree bound for roots of
+a fixed-degree polynomial. For $\Bf$ choose all the roots as
+sequences of the base index alone. The resulting factorization splits
+the polynomial in $\Bf$. In particular $\Cf=\Bf\cap\Lf$ is also
+algebraically closed. All three fields contain the diagonal $\qa$.
+
+Let $z_3=1,z_4,\ldots,z_m,r$ now denote the classes of the ratios in
+\cref{lem:circle} for the variable tuple. Call this finite list
+$\mathcal Z$. Every entry has degree at most two and height $O(H)$.
+For each $s$, its joint support off the fixed $S_{k,s}$ has weight
+at most $\eta_s H_k$, by \eqref{eq:supp} and \eqref{eq:pool}.
+Write
+\[
+ \Ff=\acl_{\mathcal K}\big(\Bf(\Lf,\mathcal Z)\big).
+\]
+Here $\acl$ denotes all elements algebraic over the indicated field
+in $\mathcal K$. The fields are stable under coordinatewise complex
+conjugation. In particular $\bar z_j=z_j^{-1}$ and $\bar r=r^{-1}$.
+
+\subsection{Independent copies over the same data}
+The next lemma supplies the required independence over the moving
+field $\Bf$. Choosing tuples independently from an arbitrary measure
+would give no such guarantee.
+
+\begin{lemma}[Evaluation on a fiber power]\label[lemma]{lem:copies}
+Let $v$ be a finite tuple of elements of $\mathcal K$ of bounded degree
+and height $O(H)$, and let $Y$ be its affine locus over $\Bf$, defined
+by all polynomial relations over $\Bf$. Fix an integer $N\ge1$.
+There exists an ultrafilter $\mathcal U_N$ on the set of
+$(k,\mathbf x^{(1)},\ldots,\mathbf x^{(N)})$, with all
+$\mathbf x^{(\nu)}\in\mathcal X_k$, such that
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item each projection to $(k,\mathbf x^{(\nu)})$ has ultrafilter
+ $\mathcal U$,
+ \item the tuple $(v^{(1)},\ldots,v^{(N)})$ is generic on $Y^N$
+ over $\Bf$ in $\prod_{\mathcal U_N}\qa$.
+\end{enumerate}
+Generic means that every polynomial over $\Bf$ nonzero on $Y^N$
+has nonzero value. The embeddings of $\Bf$ through the different
+projections agree.
+\end{lemma}
+\begin{proof}
+Fix a set $D\in\mathcal U$. Shrink it so that degree and height bounds
+on the representatives of $v$ hold pointwise. For each integer $d$
+choose monomials $M_1,\ldots,M_s$ forming a $\Bf$-basis of the
+restrictions to $Y$ of polynomials of degree at most $d$.
+For $\mathcal U_0$-almost all $k$ the vectors
+\[
+ (M_1(v_{k,\mathbf x}),\ldots,M_s(v_{k,\mathbf x})),
+ \qquad \mathbf x\in D_k,
+\]
+span $\qa^s$. Otherwise choose, on a base set of full ultrafilter
+measure, a maximal independent family of rank $t<s$. We can fix $t$
+and a nonzero pivot minor on a set of full measure, since there are
+finitely many choices of ranks and column sets. With one extra column,
+the signed maximal minors give a nonzero annihilating vector, supported
+on these $t+1$ columns. If $t=0$ take a coordinate vector. All entries
+are polynomials of fixed degree in a bounded number of evaluations,
+so their degrees are bounded and their heights are $O(H_k)$.
+The vectors chosen this way depend on $k$ alone. They give a nonzero
+vector over $\Bf$ annihilating $(M_i(v))_i$ on $D$, contrary to the
+definition of the locus.
+
+The locus is integral and geometrically integral because $\Bf$ is
+algebraically closed. The coordinate ring of $Y^N$ is the tensor
+product of its coordinate rings. Any nonzero polynomial function on
+$Y^N$ of degree at most $d$ in each block has a nonzero expansion in
+the products of the $M_i$. The expansion agrees with its given
+polynomial representative modulo the ideals of the individual blocks.
+Only finitely many identities from these ideals are needed. Shrink
+$D$ again so that these identities specialize correctly at each
+point of $D_k$ and the base coefficients satisfy the required finite
+identities. At least one expansion coefficient is nonzero for
+$\mathcal U_0$-almost every $k$. By the spanning assertion the
+evaluation tensors on $D_k^N$ span the full tensor space, hence some
+tuple in $D_k^N$ has nonzero evaluation.
+
+For finitely many nonzero functions take their product, still nonzero
+by integrality. For finitely many membership conditions on individual
+copies take the intersection of the corresponding members of
+$\mathcal U$ for $D$. The preceding argument proves the finite
+intersection property for all projected membership conditions and
+all these nonvanishing conditions together. Extend the family to an
+ultrafilter. The marginal ultrafilters contain $\mathcal U$, hence
+equal it. Polynomial relations on each copy hold by the marginal
+property. The remaining nonvanishing conditions give (ii).
+\end{proof}
+
+\section{Logarithmic derivatives from the height inequality}\label{sec:height}
+
+Choose a transcendence basis $\mathcal T$ of $\Ff/\Bf$ from the
+nonzero elements of $\Lf\cup\mathcal Z$. Such a choice is possible by
+maximal algebraic independence. For $t_\alpha\in\mathcal T$, let
+$\partial_\alpha$ be the $\Bf$-derivation that takes $t_\alpha$ to
+$t_\alpha$ and all other basis elements to zero. It extends uniquely
+through the algebraic extension in characteristic zero by differentiating
+minimal polynomials. The joint constants of these derivations are
+exactly $\Bf$. Indeed, an element uses only finitely many basis
+elements. If all derivatives vanish, its differential over $\Bf$
+vanishes, since the differentials of the basis form a basis of the
+module of differentials after separable algebraic extension.
+A transcendental element could itself be extended to a transcendence
+basis and would have a nonzero differential. Thus the element is
+algebraic over the algebraically closed field $\Bf$.
+
+\begin{proposition}[Relative logarithmic derivatives]\label[proposition]{prop:derivatives}
+For every $\alpha$,
+\[
+ \partial_\alpha\Lf\subseteq\Lf,\qquad
+ \frac{\partial_\alpha z}{z}\in\Lf \quad(z\in\mathcal Z).
+\]
+\end{proposition}
+
+\subsection{A fixed equation for a derivative}
+It suffices to show $A=\partial_\alpha y/y\in\Lf$ for every
+$y\in\Lf^\times\cup\mathcal Z$. If $y$ belongs to $\mathcal T$ or
+$\Bf^\times$, the assertion is immediate. Otherwise take a finite
+sublist $t=(t_1,\ldots,t_q)$ of $\mathcal T$ containing the
+differentiated variable, relabeled $t_1$, such that $y$ is algebraic
+over $\Bf(t)$. Its primitive irreducible equation, after clearing
+denominators and removing content, is
+\begin{equation}\label{eq:Aformula}
+ P(b;t,y)=0,\qquad
+ A=-\frac{t_1 P_{t_1}(b;t,y)}{yP_y(b;t,y)}.
+\end{equation}
+Here $b$ is the finite tuple of nonzero coefficients and $P$ is
+a fixed polynomial expression in those coefficients and the variables.
+The denominator is nonzero by separability. The equation generates
+the ideal of the locus of $(t,y)$ over $\Bf$ by Gauss's lemma.
+In particular this locus is a geometrically integral hypersurface.
+The value $A$ has bounded degree and height $O(H)$ by the fixed rational
+expression. If $A\notin\Lf$, there is a fixed $\delta>0$ such that
+\begin{equation}\label{eq:Alower}
+ h(A)\ge\delta H\quad\text{almost everywhere}.
+\end{equation}
+We show that \eqref{eq:Alower} contradicts \cref{thm:v}.
+
+Fix $N$ and apply \cref{lem:copies} to $v=(t,y)$. In the resulting
+algebraically closed ultraproduct let $K_N^0$ be the field generated
+over $\qa$ by $b$ and the $N$ tuples $(t^{(\nu)},y^{(\nu)})$.
+Select a transcendence basis $\beta_1,\ldots,\beta_d$ of $\qa(b)/\qa$
+from the entries of $b$. Relative genericity implies that all the
+$t_a^{(\nu)}$ together are independent over $\Bf$. Hence
+\[
+ \trdeg_{\qa} K_N^0=d+Nq,
+ \qquad (\beta_1,\ldots,\beta_d,(t_a^{(\nu)})_{\nu,a})
+ \text{ is a transcendence basis}.
+\]
+The individual $A_\nu$ obtained from \eqref{eq:Aformula} all satisfy
+\eqref{eq:Alower}, since every marginal is $\mathcal U$.
+Likewise every copy of an element of $\Lf$ from our finite list
+has height $o(H)$. Working in the ultraproduct ensures these statements
+hold simultaneously for any fixed finite number of copies.
+
+\subsection{A divisor bound on a root cover}
+Let $\mathcal G$ be the finite list consisting of the $\beta_j$ and
+all $t_a^{(\nu)},y^{(\nu)}$. For an integer $e\ge1$ adjoin an $e$-th
+root of every member of $\mathcal G$ to $K_N^0$ within the same
+ultraproduct. Take a smooth projective model $X$ over $\qa$ of the
+resulting field, on which all $f\in\mathcal G$ and all $A_\nu$ are
+morphisms to $\PP^1$. Such a model is obtained by taking a projective
+model, taking the closure of the graph of the listed rational maps
+and applying resolution in characteristic zero \cite{Hironaka}.
+All these choices use finitely many algebraic constants. By enlarging
+a number field $K$ we may define the geometrically integral model,
+the functions and a projective embedding over $K$. The model and field
+are fixed for this $N,e$.
+
+The chosen inclusion of the function field into the ultraproduct gives
+a generic point of $X$ over $\qa$. In an affine chart its projective
+coordinates are fixed rational expressions in $b$, the copies and the
+adjoined roots, with algebraic coefficients. Evaluating coordinatewise
+gives a sequence of algebraic points $P$ of $X$, defined almost
+everywhere, avoiding any prescribed proper closed subset over $\qa$
+almost everywhere. Indeed each of the finitely many equations of the
+chart holds on a member of the ultrafilter, as does the nonvanishing
+of a polynomial excluding a given proper closed subset. This applies
+also to the exceptional set in \eqref{eq:v}, however it depends on
+the fixed model, the degree bound and $\eps$. For the chosen
+hyperplane bundle $A_X$,
+\begin{equation}\label{eq:ample}
+ h_{A_X}(P)=O_{N,e}(H),\qquad [K(P):\Q]=O_{N,e}(1),
+\end{equation}
+where constants may also depend on the original finite equation.
+In fact each coordinate expression uses a fixed number of bounded-degree
+elements of height $O(H)$, and $h(f^{1/e})=h(f)/e$.
+
+Put
+\[
+ \omega=\bigwedge_{\ell=1}^d\dl\beta_\ell
+            \wedge\bigwedge_{\nu=1}^N\bigwedge_{a=1}^q\dl t_a^{(\nu)} .
+\]
+It is a nonzero rational top form, with the empty wedge interpreted
+as one. For $J\subseteq[N]$ replace the factor $\dl t_1^{(\nu)}$
+by $\dl y^{(\nu)}$ in the copies indexed by $J$. Differentiation
+of the defining equation on each copy gives
+\begin{equation}\label{eq:wedges}
+ \omega_J=\left(\prod_{\nu\in J} A_\nu\right)\omega .
+\end{equation}
+Indeed terms from differentiating $b$ are linear combinations of the
+$\dd\beta_\ell$, and terms from the other $t_a^{(\nu)}$ repeat a
+factor. The finite separable root extension preserves these identities.
+
+Let $D_0$ be the reduced union of the zero and pole divisors of the
+functions in $\mathcal G$. At the generic point of a prime divisor
+write $f=\pi^k u$ with $u$ a unit. In $\dl f=k\dd\pi/\pi+\dl u$
+only the first term can have a pole. A wedge with two copies of
+$\dd\pi/\pi$ vanishes, so each $\omega_J$ has at most simple poles
+on $D_0$ and is regular away from $D_0$. At a given prime divisor
+$E$, take $J=\{\nu:\val_E A_\nu<0\}$ in \eqref{eq:wedges}.
+The resulting inequality at $E$, for all $E$, proves
+\begin{equation}\label{eq:divisor}
+ \Div(\omega)+D_0\ \ge\ \sum_{\nu=1}^N A_\nu^*[\infty].
+\end{equation}
+All valuations of each $f\in\mathcal G$ are divisible by $e$, including
+on exceptional divisors, since the root is in the function field of
+$X$. Consequently
+\[
+ eD_0\ \le\ \sum_{f\in\mathcal G} f^*([0]+[\infty]).
+\]
+Apply functoriality, additivity and the lower bound for heights of
+effective divisors off their supports \cite[Theorem 4.8]{Silverman}.
+The point just constructed avoids these supports. Since
+$\Div(\omega)$ represents $K_X$, we obtain
+\begin{equation}\label{eq:canonical}
+ \sum_{\nu=1}^N h(A_\nu)\le
+ h_{K_X}(P)+\frac{C_N}{e}H+O_{N,e}(1).
+\end{equation}
+Here $C_N$ bounds $2\sum_{f\in\mathcal G}h(f)/H$ almost everywhere.
+It is chosen before $e$, using the original functions on the copies.
+Only the bounded errors and the ample height constant in
+\eqref{eq:ample} may depend on the root cover.
+
+
+\subsection{Counting ramification only once}
+We give the details because multiplying the cost of the common primes
+by $N$ would defeat the argument.
+
+\begin{lemma}\label[lemma]{lem:ram}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For a nonzero algebraic number $\xi$ of degree at most $D$,
+the rational primes ramified in $\Q(\xi)$ or below a nonzero
+valuation of $\xi$ have total weight $O_D(1+h(\xi))$.
+\item For a number field $F$ of degree at most $D$ ramified only over
+primes in $\mathcal P$, one has $d(F)\le w(\mathcal P)+O_D(1)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For (i), let $f\in\Z[T]$ be the primitive irreducible polynomial.
+Its Mahler measure is $\exp((\deg f)h(\xi))$ by the product formula
+(or by applying the local Gauss norm to the factorization of $f$).
+The elementary symmetric polynomials bound every coefficient by
+$2^D$ times this measure. The leading and constant coefficients and
+the discriminant are nonzero integers with total logarithmic size
+$O_D(1+h(\xi))$, since the discriminant is a fixed polynomial in the
+coefficients at each degree. Outside their prime divisors $f$ becomes
+monic after division by a unit, has unit constant term and separable
+reduction. Its roots are units in unramified extensions by Hensel's
+lemma over an unramified splitting field of the reduction.
+
+For (ii), let $L/\Q_p$ have ramification index $a$ and maximal
+unramified subextension $L_0$. A uniformizer $\pi$ of $L$ has
+Eisenstein polynomial $f$ of degree $a$ over $L_0$ and generates
+$\mathcal O_L$ over $\mathcal O_{L_0}$. Thus
+$\mathfrak D_{L/\Q_p}=\mathfrak D_{L/L_0}=(f'(\pi))$
+by \cite[Ch.~III, \S6, Cor.~2 to Prop.~11, p.~56, and proof of
+Prop.~13, p.~58]{Serre}. With $v_L(\pi)=1$, the nonzero terms of
+$f'(\pi)$ have distinct valuations modulo $a$. Hence
+$v_L(f'(\pi))\le v_L(a\pi^{a-1})=a-1+a v_p(a)$
+\cite[Ch.~III, \S6, Remark~1 after Prop.~13, p.~58]{Serre}.
+If $p\nmid a$, all lower terms have valuation at least $a$, so the
+different exponent is $a-1$.
+For $p>D$ all extensions are tame, and the contribution to $d(F)$ is
+\[
+ \frac{\sum_{\mathfrak p\mid p} f_{\mathfrak p}(a_{\mathfrak p}-1)}
+ {[F:\Q]}\log p\le\log p,
+\]
+where $f_{\mathfrak p}$ is the residue degree.
+The upper bound for the different and
+$\sum_{\mathfrak p\mid p}a_{\mathfrak p}f_{\mathfrak p}=[F:\Q]$
+bound the sum at $p\le D$ by a constant depending only on $D$.
+\end{proof}
+
+For each specialized point let $F$ be the field generated by $K$,
+$i$, the coordinates $b$, all the copied $t,y$, and the chosen
+$e$-th roots. The coordinate expressions for $P$ ensure
+$K(P)\subseteq F$, after including any fixed algebraic constants in $K$.
+The tower formula for discriminants gives $d(K(P))\le d(F)$.
+The degree $[F:\Q]$ is bounded for fixed $N,e$. Outside primes
+dividing $e$, adjoining an $e$-th root of a unit over an unramified
+local field is unramified, by the same separable reduction argument
+used above. Composita of unramified local extensions remain unramified.
+
+The parameters $b$ and their possible zero and pole primes cost at most
+$C_bH+O_b(1)$ by \cref{lem:ram}\textup{(i)}, with $C_b$ fixed independently
+of $s,N,e$. Each copied element belonging to $\Lf$ costs $o(H)$ by
+the same lemma, and there are a fixed number for fixed $N$.
+The remaining entries belong to $\K$ in every specialization. For
+any fixed $s$ their exceptional primes in the $N$ copies together
+are contained in the common $S_{k,s}$ and the union of $N$ additional
+sets, each of weight at most $\eta_sH$. This uses \eqref{eq:supp},
+so no separate support bound is needed for $r$. Primes dividing $e$,
+the discriminant of $K$ or $2$ have fixed total weight.
+Part (ii) now gives
+\begin{equation}\label{eq:ramification}
+ d(K(P))\le (C_b+A_s+N\eta_s)H+o_{N,e}(H)+O_{N,e}(1).
+\end{equation}
+Each prime of $S_{k,s}$ contributes at most once to the weight of the
+union, regardless of the number of copies in which it occurs. The
+normalization by the full degree in \cref{lem:ram}(ii) preserves this bound.
+
+\begin{proof}[Proof of \cref{prop:derivatives}]
+Apply \cref{thm:v}, the empty-boundary case of
+\cite[Theorem A]{OpenAI}, on $X$ with the degree bound in \eqref{eq:ample}.
+The generic point construction permits the resulting exceptional set
+to depend on all the fixed data. Combining
+\eqref{eq:Alower}, \eqref{eq:canonical}, \eqref{eq:ramification} and \eqref{eq:ample} and dividing by
+$H$ gives, for fixed choices of parameters,
+\[
+ N\delta\le C_b+A_s+N\eta_s+C_N/e+\eps C_{N,e}+o(1).
+\]
+Choose $s$ with $\eta_s<\delta/5$, then $N$ with
+$(C_b+A_s)/N<\delta/5$. Choose $e$ with $C_N/(Ne)<\delta/5$,
+then $\eps>0$ with $\eps C_{N,e}/N<\delta/5$.
+The final error divided by $N$ is smaller than $\delta/5$ on a
+member of the ultrafilter. This is impossible. Thus $h(A)=o(H)$,
+and the degree bound after \eqref{eq:Aformula} gives $A\in\Lf$.
+Multiplying by $y$ for $y\in\Lf^\times$ proves preservation of $\Lf$,
+with zero immediate. The argument applies separately to every
+derivation and every indicated generator.
+\end{proof}
+
+\section{From logarithmic derivatives to finite fibers}\label{sec:rigidity}
+
+\subsection{Separation of multiplicative classes}
+\begin{lemma}\label[lemma]{lem:classes}
+The fields $\Bf$ and $\Lf$ are linearly disjoint over $\Cf$ in
+$\Ff$. In any minimally dependent list over $\Lf$ of Laurent
+monomials in $\mathcal Z$, every quotient of two members lies in
+$\Bf^\times\Lf^\times$.
+\end{lemma}
+\begin{proof}
+If a $\Cf$-independent list in $\Bf$ is dependent over $\Lf$, take
+a minimal dependent sublist and normalize its relation to have first
+coefficient one. Differentiating by any $\partial_\alpha$ gives an
+$\Lf$-relation without the first term by \cref{prop:derivatives}.
+Minimality forces all differentiated coefficients to vanish.
+All coefficients are then common constants in $\Lf$, hence in
+$\Cf$. This contradiction proves linear disjointness.
+
+Now let $\sum_i a_i u_i=0$ be a minimal relation among the monomials,
+with $a_i\in\Lf^\times$. For each $\partial=\partial_\alpha$ one has
+\[
+ \sum_i a_i u_i
+       \left(\frac{\partial a_i}{a_i}+\frac{\partial u_i}{u_i}\right)=0 .
+\]
+The parentheses belong to $\Lf$ by \cref{prop:derivatives} and the
+product rule. The relation space is one-dimensional, as eliminating
+one coefficient from two independent relations would contradict
+minimality. The parentheses are therefore equal for all $i$.
+Thus every $a_i u_i/(a_j u_j)$ is killed by all the derivations
+and belongs to $\Bf^\times$. This proves the second assertion.
+\end{proof}
+
+Consider the subgroup $\Gamma$ generated by the classes of the
+elements of $\mathcal Z$ in $\Ff^\times/(\Bf^\times\Lf^\times)$.
+If $x^d=bu$ with $b\in\Bf^\times$ and $u\in\Lf^\times$, take $d$-th
+roots separately in the two algebraically closed fields. Their product
+differs from $x$ by a root of unity, which belongs to both fields.
+The quotient is torsion free. Thus $\Gamma$ is free abelian of finite
+rank $a$.
+
+\begin{lemma}\label[lemma]{lem:factor}
+For the generic tuple all elements of $\mathcal Z$ have zero class
+in $\Gamma$.
+\end{lemma}
+\begin{proof}
+Lift a basis of $\Gamma$ to Laurent monomials $\tau_1,\ldots,\tau_a$
+in $\mathcal Z$. In particular $\bar\tau_i=\tau_i^{-1}$.
+For a Laurent monomial $v$ of class $\nu\in\Z^a$, define the formal lift
+\[
+ \widehat v=(v/\tau^\nu)T^\nu\in
+     \Ff[T_1^{\pm1},\ldots,T_a^{\pm1}].
+\]
+This lift is multiplicative. It respects the involution $*$ which
+conjugates coefficients and sends $T_i$ to $T_i^{-1}$.
+We justify lifting an additive identity here. Every $\Lf$-linear
+relation among the monomials splits into relations in the individual
+classes. Indeed its support contains a minimally dependent sublist,
+which lies in one class by \cref{lem:classes}. Subtract a multiple
+of that relation to eliminate one term, and proceed by induction on
+the support. In each class division by the same $\tau^\nu$ preserves
+the zero sum. Thus the lifted identity holds coefficient by coefficient.
+This argument only requires the original relation to have coefficients
+in $\Lf$.
+
+Apply this observation to the expansion of \eqref{eq:circle}, putting
+$\widehat U=\sum_{j=3}^m\widehat z_j$. We obtain
+\begin{equation}\label{eq:formal}
+ \widehat U\widehat U^*=(1+\widehat r)(1+\widehat r^{-1}).
+\end{equation}
+Every class of the $z_j$ that occurs gives a nonzero coefficient
+of $\widehat U$. Otherwise the entries in that class give a nonempty
+proper zero subsum after multiplication by $x_3$.
+
+If $[r]\ne0$, a change of basis in the free abelian group gives
+$\widehat r=\rho T_1^d$ for some $d\ge1$, with
+$\rho\bar\rho=1$. Write $P=1+\rho T_1^d$. Its roots $\zeta$ in
+$\Ff$ are simple and satisfy $(\zeta\bar\zeta)^d=1$.
+In the ambient ultraproduct $\zeta\bar\zeta$ is represented by positive
+real numbers almost everywhere. The only positive real $d$-th root
+of unity is one, so $\zeta\bar\zeta=1$.
+Consequently each factor $T_1-\zeta$ is associated to its own
+conjugate reciprocal. The right side of \eqref{eq:formal} is
+$\rho^{-1}T_1^{-d}P^2$. Unique factorization in the Laurent polynomial
+ring forces every factor of $P$ to occur exactly once in $\widehat U$
+and excludes all other nonunit factors. Hence
+\[
+ \widehat U=\gamma T^\nu(1+\rho T_1^d)
+\]
+for a nonzero scalar $\gamma\in\Ff$.
+
+There are precisely two classes of the entries with indices $j\ge3$.
+Evaluation at $T=\tau$ shows that their group sums, after division
+by $x_3$, are $v$ and $rv$ for $v=\gamma\tau^\nu$. Their sum is
+$-(1+r)x_2/x_3$. As $r\ne-1$, we get $v=-x_2/x_3$ and
+$rv=-x_1/x_3$. This contradicts nondegeneracy. All these are
+identities of classes of sequences, so any such fixed subsum would
+vanish on a member of $\mathcal U$.
+
+It follows that $[r]=0$. The right side of \eqref{eq:formal} is now
+a nonzero scalar. Hence $\widehat U$ is a unit, necessarily a single
+Laurent monomial. Its only class must be zero because $z_3=1$.
+The argument includes rank zero, in which the conclusion is immediate.
+\end{proof}
+
+\subsection{A finite projective multiplication map}
+\begin{lemma}\label[lemma]{lem:finite}
+Let $C$ be an algebraically closed field and $K'/C$ a field extension.
+For nonzero finite-dimensional $C$-subspaces $V,W\subseteq K'$, let
+$E$ be any finite-dimensional subspace containing
+$\Span_C\{vw:v\in V,w\in W\}$. Multiplication induces a finite morphism
+\[
+ \Psi:\PP(V)\times\PP(W)\longrightarrow\PP(E),\qquad
+ ([v],[w])\longmapsto[vw],
+\]
+where projective spaces parametrize lines. Put $d_V=\dim_C V-1$
+and $d_W=\dim_C W-1$. Every geometric fiber of $\Psi$ has at most
+\begin{equation}\label{eq:segredegree}
+ \binom{d_V+d_W}{d_V}
+\end{equation}
+distinct points.
+\end{lemma}
+\begin{proof}
+The multiplication coordinates are bilinear and have no common
+projective zero over $C$ because $K'$ is a field. Since $C$ is
+algebraically closed, their common zero locus is empty. They define
+a morphism by sections of $\mathcal O(1,1)$.
+In the Segre embedding \cite[Tag 01WD]{Stacks} these sections are
+linear forms. The inverse image of each standard affine chart of
+$\PP(E)$ is the intersection of the Segre image with the complement
+of a hyperplane, or is empty. It is affine, so the morphism is affine.
+It is also proper, since the source is projective and the target
+separated. An affine proper morphism is finite
+\cite[Tag 01WN]{Stacks}.
+
+Write $\mu:V\otimes_C W\to E$ for multiplication and $S$ for the
+Segre variety. Over any algebraically closed extension of $C$ the
+fiber over a line $\ell$ in $E$ is $S\cap\PP(\mu^{-1}(\ell))$, since
+the center of projection misses $S$. The Hilbert function of $S$ is
+\[
+ t\longmapsto \binom{t+d_V}{d_V}\binom{t+d_W}{d_W},
+\]
+since products of $t$ Segre coordinates span the forms of bidegree
+$(t,t)$. Multiplying the leading coefficient by $(d_V+d_W)!$
+gives the degree in \eqref{eq:segredegree}.
+
+Intersect successively with hyperplanes defining the linear subspace.
+At each step the sum of the degrees of the irreducible components
+cannot increase. A component contained in the hyperplane persists.
+For a positive-dimensional component cut properly, the degrees of
+the components of the section, counted with multiplicity, sum to
+its degree \cite[Ch.~I, Theorem~7.7]{Hartshorne}. A point outside
+the hyperplane disappears. Since the final intersection is finite,
+this bounds its number of distinct points, even for a special fiber.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:cover}]
+By \cref{lem:factor} write
+\[
+ z_j=b_j u_j,\qquad r=b u,\qquad
+ b_j,b\in\Bf^\times,\quad u_j,u\in\Lf^\times,
+ \qquad b_3=u_3=1.
+\]
+Put $V=\Span_\Cf\{b_j:j\ge3\}$ and
+$W=\Span_\Cf\{b_j^{-1}:j\ge3\}$. If $\dim_\Cf V=1$, all $z_j$ are in
+$\Lf$. By \eqref{eq:circle} the element $r$ is algebraic over $\Lf$,
+hence in $\Lf$. Equation \eqref{eq:reconstruct} puts all $x_i/x_3$
+in $\Lf$. Their pairwise ratios have height $o(H)$, contradicting
+the lower bound in \eqref{eq:pool}. Thus $\dim_\Cf V\ge2$.
+
+Let $E$ be the $\Cf$-span in $\Bf$ of all $b_i b_j^{-1}$ for
+$i,j\ge3$ together with $1,b,b^{-1}$. The addition of these last
+three elements makes the target large enough for both sides of the
+circle identity. By \cref{lem:classes}, scalar extension from $\Cf$ to
+$\Lf$ identifies $V_{\Lf},W_{\Lf},E_{\Lf}$ with subspaces of $\Ff$.
+Consequently
+\[
+ U=\sum_{j=3}^m b_j u_j\in V_{\Lf},\qquad
+ U'=\sum_{j=3}^m b_j^{-1}u_j^{-1}\in W_{\Lf}
+\]
+are nonzero vectors, and the equality
+\begin{equation}\label{eq:projectiveproduct}
+ UU'=2+bu+b^{-1}u^{-1}
+\end{equation}
+holds as an equality in $E_{\Lf}$. Its right side gives a
+$\Cf(u)$-rational projective point of $\PP(E)$.
+
+Apply \cref{lem:finite} over $\Cf$ and base change to $\Cf(u)$.
+Let $M\subseteq\Lf$ be the field generated over $\Cf(u)$ by the
+projective coordinate ratios of $[U]$ and $[U']$, using bases over
+$\Cf$ and one nonzero denominator in each factor. These ratios
+generate the residue field of the image of our $\Lf$-point in the
+finite fiber over \eqref{eq:projectiveproduct}. Thus $M$ is finite
+over $\Cf(u)$. In characteristic zero its degree equals the number
+of embeddings over $\Cf(u)$ into an algebraic closure. Distinct
+embeddings give distinct points of this same geometric fiber since
+the coordinate ratios generate $M$. Both $V$ and $W$ are spanned
+by $m-2$ elements. Thus
+\begin{equation}\label{eq:jointdegree}
+ [M:\Cf(u)]\le \binom{d_V+d_W}{d_V}
+ \le \binom{2m-6}{m-3}=\Delta_m .
+\end{equation}
+
+Choose a nonscalar $\Cf$-linear projection $\Pi:V\to V$, for instance
+onto one basis vector along the others. Set $c_j=\Pi(b_j)/b_j\in\Bf$.
+They cannot all coincide. Indeed a common value $c$ would give
+$\Pi(v)=cv$ on $V$ by linearity and spanning. Idempotence would
+force $c^2=c$, making the projection zero or the identity. Put
+\begin{equation}\label{eq:R}
+ R_0=\frac{\sum_{j=3}^m c_j z_j}{\sum_{j=3}^m z_j}
+      =\frac{\Pi_{\Lf}(U)}{U}.
+\end{equation}
+Dividing numerator and denominator by
+one nonzero coordinate of $U$ shows that $R_0\in\Bf M$.
+Since $\Bf(r)=\Bf(u)$, a basis of $M$ over $\Cf(u)$ spans the
+compositum $\Bf M$ over $\Bf(r)$. Hence
+\[
+ [\Bf(r,R_0):\Bf(r)]\le [\Bf M:\Bf(r)]
+ \le [M:\Cf(u)]\le\Delta_m .
+\]
+
+Take the minimal polynomial of $R_0$ over $\Bf(r)$. Write its
+coefficients as rational expressions in $r$ with denominators nonzero
+at $r$ and clear the denominators. This gives
+\[
+ Q(T,Y)=\sum_{\ell=0}^{D}q_\ell(T)Y^\ell\in\Bf[T,Y],
+ \quad 1\le D\le\Delta_m,\quad Q(r,R_0)=0,\quad q_D(r)\ne0 .
+\]
+The nonvanishing is essential when $r$ is algebraic over $\Bf$ as well.
+
+Represent the finitely many coefficients and the $c_j$ by sequences
+depending only on $k$. Denote the specialized polynomial by $Q_k$.
+For $\mathcal U_0$-almost every $k$ the $c_{j,k}$ are not all equal
+and $Q_k$ has degree $D$ in $Y$. For these $k$ define $\mathcal V_k$
+by \eqref{eq:polyfiber} with $Q_k$, taking the empty set when the leading coefficient vanishes
+at $x_1/x_2$ or $x_1+x_2=0$. Each fiber has at most $D\le\Delta_m$
+elements. On a member of $\mathcal U$ the
+coefficients are not all equal, the leading coefficient is nonzero
+and the equation holds. By \eqref{eq:R} and the zero sum we have
+$\sum_{j=3}^m c_{j,k}x_j\in\mathcal V_k(x_1,x_2)$ on that member.
+It is thus a small set in the sense of \cref{sec:contrafamily}, a
+contradiction. This proves the uniform finite covering assertion.
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{proof}[Proof of \cref{thm:main}]
+Fix an even $m\ge6$ and assume the bound at $m-2$. If $B_m(n)$
+were unbounded, \cref{lem:localized,lem:selection} would give
+the sets of primes required by \cref{thm:cover} for each pair and
+each value of $W$. The resulting uniform cover gives \eqref{eq:end},
+contradicting $B_m(n)\to\infty$ along the chosen sequence.
+The fourth moment bound starts the induction. The majorization in
+\cref{sec:local} extends the estimates to complex coefficients. For $p>2$ choose a finite even $m\ge p$ and use
+$\norm{F_a}_p\le\norm{F_a}_m$ on Haar probability space.
+For $1\le p\le2$ use Parseval and monotonicity.
+\end{proof}
+
+
+\begin{thebibliography}{OAI26}
+\setlength{\itemsep}{4pt}
+\bibitem[Bou11]{Bourgain}
+J.~Bourgain, \emph{Moment inequalities for trigonometric polynomials
+with spectrum in curved hypersurfaces}, 2011.
+\href{https://arxiv.org/abs/1107.1129v1}{arXiv:1107.1129v1}.
+
+\bibitem[Har77]{Hartshorne}
+R.~Hartshorne, \emph{Algebraic Geometry}, Graduate Texts in Mathematics
+\textbf{52}, Springer, New York, 1977.
+
+\bibitem[Hir64]{Hironaka}
+H.~Hironaka, \emph{Resolution of singularities of an algebraic variety
+over a field of characteristic zero, I and II}, Ann. of Math. (2)
+\textbf{79} (1964), 109--203 and 205--326.
+
+\bibitem[OAI26]{OpenAI}
+OpenAI, \emph{Vojta's conjecture and strong Bombieri--Lang},
+preprint, 11 December 2026, Theorem A.
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex\#L252-L266}{Source at revision \texttt{0a7d702ba75d}, lines 252--266}.
+
+\bibitem[Ser79]{Serre}
+J.-P.~Serre, \emph{Local Fields}, translated by M.~J.~Greenberg,
+Graduate Texts in Mathematics \textbf{67}, Springer, New York, 1979.
+
+\bibitem[Sil24]{Silverman}
+J.~H.~Silverman, \emph{Canonical Heights on Abelian Varieties},
+\href{https://swc-math.github.io/aws/2024/2024SilvermanNotes.pdf\#page=15}{Arizona Winter School lecture notes},
+2024, \S4.
+
+\bibitem[Sta]{Stacks}
+The Stacks Project Authors, \emph{The Stacks Project},
+\href{https://stacks.math.columbia.edu/tag/01WD}{Tag 01WD}
+and \href{https://stacks.math.columbia.edu/tag/01WN}{Tag 01WN}.
+
+\bibitem[Voj98]{Vojta}
+P.~Vojta, \emph{A more general $abc$ conjecture},
+Int. Math. Res. Not. \textbf{1998} (1998), no.~21, 1103--1116.
+\href{https://arxiv.org/abs/math/9806171v1}{arXiv:math/9806171v1}.
+
+\bibitem[XZ26]{XZ}
+G.~Xie and C.~Zhang, \emph{Sharp bounds for toral eigenfunctions and
+threefold additive energy on circles}, preprint, 2026.
+\href{https://arxiv.org/abs/2610.37423v2}{arXiv:2610.37423v2}.
+\end{thebibliography}
+\end{document}
