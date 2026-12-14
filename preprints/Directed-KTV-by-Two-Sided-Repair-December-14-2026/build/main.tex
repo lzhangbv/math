@@ -1,0 +1,852 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{pdftitle={Resolving the directed Kannan--Tetali--Vempala conjecture by two-sided repair},
+  pdfauthor={},pdfsubject={Polynomial mixing for every feasible directed degree sequence}}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\calE}{\mathcal E}
+\newcommand{\calC}{\mathcal C}
+\newcommand{\calA}{\mathcal A}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\tv}{\mathrm{TV}}
+\newcommand{\mix}{\mathrm{mix}}
+\newcommand{\sym}{\mathbin{\triangle}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\gap}{gap}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\ea}[1]{\mathbf e_{#1}}
+\newcommand{\ee}[1]{\mathbf u_{#1}}
+\title{Resolving the directed Kannan--Tetali--Vempala\\conjecture by two-sided repair}
+\author{}
+\date{\vspace{-1.4em}Research draft, December 14, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove the directed Kannan--Tetali--Vempala conjecture with the number
+of vertices as the size parameter. For every feasible choice of in- and
+outdegrees on $n$ vertices, the switch and triple-switch chain on loopless
+simple digraphs mixes in $O(n^{11})$ steps at total variation distance $1/4$.
+We repair a partially flipped alternating circuit and its companion at
+adjacent positions. The argument requires no stability assumption and
+also proves polynomial mixing in the bipartite and simple undirected cases.
+\end{abstract}
+\section{The directed KTV conjecture}
+\label{sec:intro}
+How many local switches suffice to sample a graph nearly uniformly
+with prescribed degrees? The Kannan--Tetali--Vempala (KTV) conjecture
+\cite{KTV99,Unified} predicts a polynomial bound in the number of vertices
+for every feasible degree sequence. We follow the discussion after
+\cite[Conjecture~1.1]{Unified}.
+
+Erd\H{o}s et al.~\cite{Unified} proved rapid mixing for $P$-stable
+families in all three models. Erd\H{o}s, Lippner, Nevo, and
+Soukup~\cite[Theorem~4.1]{ELNS} established $P$-stability for fully
+graphic regions of bipartite and directed degree sequences.
+To our knowledge, Theorem~\ref{thm:main} gives the first polynomial
+mixing bound for the directed chain $J$ of~\cite[Section~6]{Unified}
+under feasibility alone.
+
+The chain counts rejected proposals and includes triple-switches
+(Section~\ref{sec:directed}). Ordinary switches alone cannot connect
+the two orientations of a triangle on three vertices.
+
+\begin{theorem}[Directed switch chain]\label{thm:main}
+Let $\Omega$ be the set of all loopless simple directed graphs on $[n]$
+with any prescribed feasible in- and outdegrees. Opposite arcs are
+allowed. Write $N=|\Omega|$ and let $\pi$ be uniform on $\Omega$.
+If $N>1$, the chain $J$ is irreducible and
+\begin{equation}\label{eq:main}
+ \gap(J)\ge \frac{1}{40000n^9},
+ \qquad
+ t_{\mix}(1/4)\le 40000n^{11}.
+\end{equation}
+For every $0<\varepsilon<1$,
+\begin{equation}\label{eq:eps}
+ t_{\mix}(\varepsilon)
+ \le \left\lceil 40000n^9
+ \left(\tfrac12\log N+\log(1/\varepsilon)\right)\right\rceil .
+\end{equation}
+If $N=1$, the mixing time is zero.
+\end{theorem}
+
+For a reversible kernel $P$ with stationary law $\pi$, write
+$\gap(P)=1-\lambda_2(P)$ when $N>1$. The mixing time
+$t_{\mix}(\varepsilon)$ is the least integer $t\ge0$ with
+$\max_X\|P^t(X,\cdot)-\pi\|_{\tv}\le\varepsilon$, where
+$\|\cdot\|_{\tv}=\tfrac12\|\cdot\|_1$.
+
+Fu, Qin, and Wang~\cite{FQW} proved the bipartite case and
+OpenAI~\cite{OpenAI} the simple undirected case. Short~\cite{Short}
+subsequently obtained a sharp worst-case spectral gap for the latter.
+We obtain polynomial mixing for both models by the same argument.
+
+\begin{corollary}[Bipartite and simple undirected chains]\label{cor:other}
+Let $P$ be the lazy swap chain on $K_{a,b}$ with $n=\max(a,b)$
+or the lazy four-vertex switch chain on $K_n$, with any feasible degrees.
+For $N>1$, \eqref{eq:main} and \eqref{eq:eps} hold with $P$ in place
+of $J$. For $N=1$, the mixing time is zero.
+\end{corollary}
+\clearpage
+\subsection*{Technical overview}
+\label{sec:overview}
+Represent a digraph by its adjacency matrix. Ordinary switches flip
+alternating rectangles. On three vertices every rectangle meets the
+forbidden diagonal, so reversing a directed triangle requires a
+triple-switch. To bound the mixing time we route paths using these
+two moves. The challenge is to count paths through a given move
+without estimating the number of graphs with perturbed degrees.
+
+\paragraph{One circuit at a time.}
+Take two independent uniform realizations $X,Y$. Pair the edges of
+$X\setminus Y$ with those of $Y\setminus X$ independently and uniformly
+at each row and column.
+These pairs partition the symmetric difference into alternating
+circuits. Forget which edges came from $X$. Conditional on the uncolored
+pairs and the common edges, each circuit now has two equally likely
+colorings, independently of the others. Interchanging $X$ and $Y$
+flips every coordinate of this cube. A Fourier expansion
+(Lemma~\ref{lem:cube}) bounds the mean squared change under this
+interchange by the sum of the mean squared changes under single flips.
+Thus we only need to route a path from $X$ to the realization obtained
+by flipping one circuit. The endpoints agree off that circuit.
+
+\paragraph{Why two repairs?}
+Flip an interval of the circuit, taking both edges at each row occurrence
+together. The resulting matrix $Z$ and its companion $L=X+Y-Z$ have
+opposite column defects. If $Z$ has an excess at $x$ and a shortage at
+$y$, we can repair it by an injective one-edge transfer when the target
+degrees satisfy $d_x\ge d_y$ (Lemma~\ref{lem:repair}). Repairing $L$ by
+this rule would require $d_y\ge d_x$. Instead, we apply the rule to
+$Z$ and the companion at \emph{adjacent} positions. Let the two ends of the interval vary
+along opposite arcs and compare their target degrees on a grid. A separating
+path (Figure~\ref{fig:grid}) keeps a corner where $Z$ can be repaired
+next to one where the companion can be repaired. The first repair
+supplies a state on the route. The second supplies a state for decoding,
+so we never need a bound on the number of graphs with perturbed degrees.
+
+\paragraph{Two marks locate a step.}
+A move along one grid axis changes a pair of edges at a row. A move
+toward the companion corner changes another pair on the other arc.
+These two marked pairs, in order, locate the step within the circuit
+(Lemma~\ref{lem:marks}). Given the switch, the repaired companion and
+a few labels and bits, we recover both $Z$ and $L$ by inverting the
+repairs and undoing the intervening steps. The marks also tell
+us where to correct the colors at the two ends of a partial flip.
+For simple undirected graphs we assign row and column roles to
+occurrences on the circuit, so a vertex can play both roles.
+
+\paragraph{Counting paths with weights.}
+For fixed $X,Y$ there are $F$ possible pairing systems. Let $D$ count
+the ordered choices of distinct pairs at the two specified row vertices.
+After the color corrections, the two marks leave at most $F/D$ pairings
+per record. Giving each move of type $\ell$ weight $\kappa_\ell/D$ in
+the Cauchy--Schwarz inequality makes $D$ cancel in the load bound.
+\[
+ \underbrace{\frac{F}{D}}_{\text{pairings}}\;\cdot\;
+ \underbrace{\frac{1}{F}}_{\text{probability}}\;\cdot\;
+ \underbrace{\frac{D}{\kappa_\ell}}_{\text{inverse weight}}
+ =\frac{1}{\kappa_\ell}.
+\]
+For a rectangle take $\kappa_4=1$. For a triangle reversal, fixing the
+second mark and one of its ends forces the first row via the forbidden
+diagonal. This saves a factor of $n$, allowing $\kappa_6=n$ while
+keeping the total path weight $O(n^2)$. The resulting comparison
+(Theorem~\ref{thm:comparison}) compensates for the lower proposal rate
+of triangle reversals.
+\clearpage
+\section{A comparison via alternating circuits}
+\label{sec:circuits}
+An arc $i\to j$ is an edge from row $i$ to column $j$ in
+$K_{n,n}$ with the diagonal deleted. We allow the host $\Gamma$
+to be $K_{a,b}\setminus M$, for any matching $M$ and $n=\max(a,b)$,
+or $K_n$. Identify edge sets with their indicator vectors and let $\pi$
+be uniform on the $N\ge1$ elements of
+$\Omega=\{X\subseteq E(\Gamma):d(X)=d\}$.
+
+A cycle alternates at $X$ when its edges lie alternately in $X$ and
+its complement in $\Gamma$. Let $\calA_4,\calA_6$ be the ordered pairs
+of states related by flipping an alternating four-cycle or a chordless
+alternating six-cycle, respectively. The latter move reverses an induced
+triangle in the directed model and is absent in $K_{a,b}$ and $K_n$.
+Count each pair once and put
+\[
+ \calE_\ell(f)=\frac1{2N}\sum_{(S,T)\in\calA_\ell}(f(S)-f(T))^2,
+ \qquad \ell\in\{4,6\}.
+\]
+
+\begin{theorem}[Two-sided comparison]\label{thm:comparison}
+For either host, every feasible $d$ and every $f:\Omega\to\R$,
+\begin{equation}\label{eq:comparison}
+ \Var_\pi f\le 40000n^5\calE_4(f)+192n^3\calE_6(f).
+\end{equation}
+\end{theorem}
+
+The smaller coefficient of $\calE_6$ compensates for the lower proposal
+rate of a triangle reversal. We first bound the variance by the cost of
+flipping single circuits.
+
+\paragraph{Pairing the symmetric difference.}
+Take $X,Y$ independently from $\pi$ and put $H=X\sym Y$.
+Color $X\setminus Y$ red and $Y\setminus X$ blue. Following~\cite{Unified},
+pair the $h_v=d(H)_v/2$ edges of each color at $v$ by a uniform
+bijection, independently over vertices. Given $X,Y$, each pairing
+system $\psi$ has probability $1/F(H)$, where
+\begin{equation}\label{eq:F}
+ F(H)=\prod_v h_v!.
+\end{equation}
+
+The graph with vertices $E(H)$ and links given by the pairs is
+2-regular. Its cycles give alternating circuits $\calC(\psi)$ in
+$\Gamma$ that may revisit vertices but never repeat an edge.
+Each local pair is one vertex occurrence. Flipping $C$ removes and
+adds one edge at every occurrence, so $X^C=X\sym E(C)\in\Omega$.
+
+\begin{lemma}\label{lem:cube}
+For every $f:\Omega\to\R$,
+\begin{equation}\label{eq:cube}
+ \Var_\pi f\le \frac12\E_{X,Y,\psi}
+       \sum_{C\in\calC(\psi)}(f(X)-f(X^C))^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Condition on $H$, the common bits off $H$, and the pairs with colors
+erased. If there are $q$ circuits, their alternating colors can be chosen
+in $2^q$ ways. Each assignment gives feasible $X,Y$ and had probability
+$1/(N^2 F(H))$ jointly with its pairing before conditioning. The circuit
+directions are thus independent uniform signs $\sigma_1,\ldots,\sigma_q$.
+Interchanging $X$ and $Y$ negates all the signs.
+
+Write $g(\sigma)=f(X)$ in the orthonormal basis
+$\chi_I(\sigma)=\prod_{i\in I}\sigma_i$, with coefficients $\widehat g(I)$.
+Let $\sigma^{(i)}$ negate sign $i$ only. Conditional on the recorded data,
+\begin{align*}
+ \E(g(\sigma)-g(-\sigma))^2
+ &=4\sum_{|I|\ {\rm odd}}\widehat g(I)^2\\
+ &\le 4\sum_I |I|\widehat g(I)^2
+ =\E\sum_{i=1}^q(g(\sigma)-g(\sigma^{(i)}))^2 .
+\end{align*}
+Average over the data and use
+$\Var_\pi f=\tfrac12\E(f(X)-f(Y))^2$.
+\end{proof}
+\section{Two-sided repair}
+\label{sec:repair}
+We repair a partial flip and its companion at adjacent positions.
+Both repairs can be undone without recording which edge moved.
+
+\subsection{An injective repair}
+Write $\ea x$ for the coordinate vector at a vertex $x$, and $\ee{sx}$
+for the coordinate vector of an allowed edge $sx$. Put
+\[
+ T_s(x,y)=\ee{sy}-\ee{sx}.
+\]
+This transfer changes the degree vector by $\ea y-\ea x$.
+For distinct vertices $x,y$, required to lie on the same side in the
+bipartite case, set
+\[
+ \Omega_{x,y}=\{Z\subseteq E(\Gamma):d(Z)=d+\ea x-\ea y\}.
+\]
+
+In the directed model with $x,y$ on the column side, the inequality
+$|\Omega_{x,y}|\le|\Omega|$ for $d_x\ge d_y$ follows from
+Berger's unit transfer theorem~\cite[Theorem~12]{Berger}. For the
+path construction we need an explicit injection that moves just one
+edge and can be inverted given $x,y$.
+
+\begin{lemma}[Injective repair]\label{lem:repair}
+If $d_x\ge d_y$, there is an injection
+$R_{x,y}:\Omega_{x,y}\to\Omega$ with
+$R_{x,y}(Z)=Z+T_r(x,y)$ for some common host neighbor $r$ of $x,y$.
+The inverse on the image requires only the output and the ordered pair
+$(x,y)$. Set $R_{x,x}$ equal to the identity on $\Omega$.
+\end{lemma}
+\begin{proof}
+Order the vertices once and for all. Read through the common host
+neighbors $r$ of $x,y$, writing $A$ at a position of type
+$(Z_{rx},Z_{ry})=(1,0)$ and $B$ at one of type $(0,1)$. Omit equal
+bits. Keep the vertex attached to each letter.
+
+For the complete graph the difference $\#A-\#B$ is $d_x-d_y+2$,
+since the edge $xy$ contributes equally to the two degrees. In a
+bipartite host, passing to common neighbors discards at most one neighbor
+of $x$ that fails to be a host neighbor of $y$. Omitting a neighbor of $y$
+that cannot be joined to $x$ only increases the difference. Thus
+$\#A-\#B\ge1$ in either host.
+
+Use the parenthesis matching of the Boolean lattice
+\cite{GreeneKleitman}. Repeatedly cancel adjacent $AB$ pairs in the
+remaining word. The surviving positions are independent of the order of
+cancellation. Indeed two possible first cancellations are disjoint and
+can be made in either order, so induction on word length gives the same
+survivors. They form $B^iA^j$ with $j>i$. Change the first surviving $A$
+to $B$, transferring the edge at its vertex from $x$ to $y$.
+
+All previously canceled pairs can still be canceled in exactly the same
+order. The new survivors form $B^{i+1}A^{j-1}$, with no further cancellation.
+The set of positions entering the word has not changed. Changing the
+last surviving $B$ back to $A$ is therefore an inverse on the image.
+\end{proof}
+
+For $\sigma\in\{+1,-1\}$ write $R^\sigma_{x,y}$ for $R_{x,y}$ if
+$\sigma=+1$ and for $R_{y,x}$ otherwise. Its input has degrees
+$d+\sigma(\ea x-\ea y)$, and the required order is
+$\sigma(d_x-d_y)\ge0$. Its change is $\sigma T_r(x,y)$.
+When $x=y$ we write $T_\bot(x,x)=0$ and use no repair vertex.
+\subsection{Two traversals of a circuit}
+\label{sec:grid}
+Fix $X,Y,\psi$ and a circuit $C$. To construct a path from $X$ to $X^C$
+we use two traversals, related to the mountain-climbing argument
+of Amanatidis and Kleer~\cite{AK}. All ties use fixed orders.
+
+In the bipartite case the two sides are rows and columns. In $K_n$,
+assign these roles alternately to successive vertex occurrences on the
+even circuit $C$, using the smaller endpoint of its least edge as a
+column there. A vertex can play both roles. Every edge of $C$ still
+has a row end and a column end.
+
+Orient $C$ to enter each row on red and leave on blue. This is
+consistent since successive rows are two edges apart. A \emph{row step}
+$a,s,b$ is the pair of edges $as,sb$ at a row occurrence.
+In forward order its flip adds $T_s(a,b)$ to $X$. In backward order
+the flip removes the second edge and inserts the first. These steps
+partition $E(C)$.
+
+Rank the column occurrences by increasing target degree, breaking ties
+by a fixed total order on occurrences. There are at least two occurrences
+because the graph is simple. Take the two arcs from the minimum to the
+maximum, one forward and the other backward. Their lists of column
+occurrences are
+\[
+ a_0,a_1,\ldots,a_p
+ \qquad\text{and}\qquad
+ b_0,b_1,\ldots,b_q,
+\]
+with $p,q\ge1$, $a_0=b_0$ and $a_p=b_q$. Only these endpoint occurrences
+are shared. A subscript of $d$ or a coordinate vector uses the underlying
+vertex of an occurrence.
+
+\subsection{The separating path}
+At the grid point $(i,j)\in\{0,\ldots,p\}\times\{0,\ldots,q\}$ toggle
+in $X$ the first $i$ row steps of the forward arc and the first $j$ of the
+backward arc. Call the result $Z_{ij}$ and put $L_{ij}=X+Y-Z_{ij}$.
+The changed steps form a cyclic interval, possibly empty or full.
+The two graphs are binary, agree with $X$ off $H$, and are complementary
+on $H$. The degree changes of the prefixes are $\ea{a_i}-\ea{a_0}$
+and $\ea{b_0}-\ea{b_j}$, respectively. Since $a_0=b_0$, we get
+\begin{equation}\label{eq:defect}
+ d(Z_{ij})=d+\ea{a_i}-\ea{b_j},\qquad
+ d(L_{ij})=d-\ea{a_i}+\ea{b_j}.
+\end{equation}
+This identity counts every occurrence. A vertex used internally as a
+row contributes zero there, even if it also occurs at an endpoint.
+We have $Z_{00}=X$ and $Z_{pq}=X^C$.
+
+Color the corner $(i,j)$ positive when $\rank(a_i)\ge\rank(b_j)$ and
+negative otherwise. Lemma~\ref{lem:repair} repairs $Z$ at every positive
+corner and $L$ at every negative corner. The same underlying vertex at
+two different endpoint occurrences causes no defect and uses the identity.
+
+The bottom and right sides are positive. The other two sides are negative
+apart from $(0,0)$ and $(p,q)$. Exactly two boundary edges have opposite
+signs at their endpoints. No unit square is a checkerboard, since the
+positive sets at any two fixed first coordinates are nested as sets of
+second coordinates. Each square therefore has zero or two sign-changing
+sides. In each square of the latter kind join the midpoints of those
+two sides. Each interior midpoint has degree two, and the two boundary
+midpoints have degree one. Their component is a path, visiting each of
+its squares just once.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+    gridline/.style={draw=black!60,line width=.55pt},
+    cut/.style={draw=black!65,densely dashed,line width=.95pt},
+    leg/.style={-{Stealth[length=2.2mm,width=1.65mm]},line width=1.05pt,draw=blue!55!black,shorten >=7pt,shorten <=7pt},
+    sign/.style={circle,draw=black!65,fill=white,inner sep=0pt,minimum size=12pt,font=\small},
+    pluscorner/.style={sign,fill=blue!7,draw=blue!55!black,text=blue!55!black},
+    tag/.style={font=\small}]
+\foreach \h in {0,4.45,8.9}{
+ \draw[gridline] (\h,0) rectangle +(2.15,1.45);
+}
+\draw[cut] (0,.725)--(1.075,0);
+\node[pluscorner] at (0,0) {$+$};
+\node[sign] at (0,1.45) {$-$};
+\node[sign] at (2.15,0) {$-$};
+\node[sign] at (2.15,1.45) {$-$};
+\node[tag] at (1.075,-.64) {No motion};
+\begin{scope}[xshift=4.45cm]
+ \draw[cut] (0,.725)--(2.15,.725);
+ \draw[leg] (0,0)--(2.15,0);
+ \node[pluscorner,label={[tag]left:$A$}] at (0,0) {$+$};
+ \node[pluscorner,label={[tag]right:$A'$}] at (2.15,0) {$+$};
+ \node[sign,label={[tag]left:$M$}] at (0,1.45) {$-$};
+ \node[sign] at (2.15,1.45) {$-$};
+ \node[tag] at (1.075,-.64) {One leg};
+\end{scope}
+\begin{scope}[xshift=8.9cm]
+ \draw[cut] (0,.725)--(1.075,1.45);
+ \draw[leg] (0,0)--(2.15,0);
+ \draw[leg] (2.15,1.45)--(2.15,0);
+ \node[pluscorner,label={[tag]left:$A$}] at (0,0) {$+$};
+ \node[pluscorner,label={[tag]right:$A'$}] at (2.15,0) {$+$};
+ \node[sign,label={[tag]left:$M$}] at (0,1.45) {$-$};
+ \node[pluscorner] at (2.15,1.45) {$+$};
+ \node[tag] at (1.075,-.64) {Two legs};
+\end{scope}
+\end{tikzpicture}
+\caption{A visited square up to symmetry. The dashed line joins the two
+sign-changing sides. The arrows orient the legs for counting. On the right
+the actual route traverses one arrow backwards. The labels describe the
+horizontal leg.}
+\label{fig:grid}
+\end{figure}
+
+Track the positive endpoints of the sign-changing sides from $(0,0)$
+to $(p,q)$ as in Figure~\ref{fig:grid}. With one positive corner there
+is no motion. With two, join them in the direction of travel. With
+three, pass through the corner opposite the negative one and orient
+both legs toward it for counting. Traverse a backward leg by reversing
+its local path. Always use the same repair at a shared corner.
+
+\begin{lemma}[Two marks]\label{lem:marks}
+Every oriented leg has a positive start $A$, an adjacent positive end $A'$
+and a negative neighbor $M$ of $A$ in the perpendicular direction of the
+same square. Mark the row step on $AA'$ first and that on $AM$ second.
+Each ordered pair of specific row steps occurs at most once.
+\end{lemma}
+\begin{proof}
+The three rules give the stated signs and adjacencies. Each mark belongs
+to a different arc. The two row steps determine the two coordinate
+intervals of the square. The separating path visits that square once
+at most. If the square contributes two legs their ordered marks are
+reversed.
+\end{proof}
+
+\subsection{The two repairs at a leg}
+Let $Z=Z_A$, $Z'=Z_{A'}$, $L=L_A$ and $L_-=L_M$. In a horizontal leg
+put $\sigma=1$ and list the column endpoints at a corner in forward,
+backward order. In a vertical leg put $\sigma=-1$ and list them in
+backward, forward order. Thus the lists at $A,A',M$ are respectively
+$(x,y),(x',y),(x,z)$. Write $s,j$ for the row vertices of the first
+and second marks. Formula~\eqref{eq:defect} and the two individual flips
+give
+\begin{align}
+ d(Z)&=d+\sigma(\ea x-\ea y),&
+ Z'&=Z+\sigma T_s(x,x'),\label{eq:leg1}\\
+ d(L_-)&=d+\sigma(\ea z-\ea x),&
+ L_-&=L+\sigma T_j(y,z).\label{eq:leg2}
+\end{align}
+Indeed the flip along $AM$ changes $Z$ by $-\sigma T_j(y,z)$ and
+$L$ by its negative. This holds in either direction along a coordinate
+interval. The marks are the pairs $(sx,sx')$ at $s$ and $(jy,jz)$ at
+$j$, where $sx$ denotes the edge joining $s$ to $x$. They share no
+edge, even when $s=j$. In particular $x\ne x'$ and $y\ne z$.
+
+The three signs give
+$\sigma(d_x-d_y)\ge0$, $\sigma(d_{x'}-d_y)\ge0$ and
+$\sigma(d_z-d_x)\ge0$. We may therefore set
+\begin{equation}\label{eq:three}
+ B=R^\sigma_{x,y}(Z),\qquad B'=R^\sigma_{x',y}(Z'),\qquad
+ W=R^\sigma_{z,x}(L_-).
+\end{equation}
+We join $B$ to $B'$ by switches and use $W$ to count paths.
+Moving from $A$ to $M$ by one row step gives the degree order
+needed to repair the companion by Lemma~\ref{lem:repair}.
+\section{Local moves and their weights}
+\label{sec:moves}
+For the two positive corners in \eqref{eq:three}, let $r,t$ be the repair
+vertices, using $\bot$ for a null repair. Subtraction gives the key local
+identity
+\begin{equation}\label{eq:delta}
+ B'-B=\sigma\bigl(T_r(y,x)+T_s(x,x')+T_t(x',y)\bigr).
+\end{equation}
+Both sides have zero degree change. Hence the support is empty, or has
+four or six edges. Indeed, the nonzero signs must balance at each vertex
+and two distinct edges in a simple graph cannot balance by themselves.
+
+\subsection{Labels and chords}
+In $K_n$ each vertex has its own label. In the bipartite host give the two
+ends of every forbidden matching edge the same label, with distinct labels
+for different matching edges and separate fresh labels for all unmatched
+vertices. Write $\lambda(v)$ for this label. A label and a specified role
+determine at most one vertex. Edges between row and column positions are
+allowed precisely when their labels differ. In a bipartite host equality
+of labels across the two sides does not mean equality of vertices.
+
+\newpage
+\begin{lemma}[Short connections]\label{lem:short}
+The graphs $B,B'$ are joined by at most two four-cycle switches or by
+one chordless six-cycle flip. The connection can be chosen with the
+following properties.
+\begin{enumerate}
+\item For each four-cycle switch on the connection, among the labels
+of $(x,x',y,s)$ at most one distinct label is absent from its four
+displayed labels.
+\item A chordless six-cycle flip displays three labels. The labels
+of $(x,x',y)$ are a permutation of these, and $\lambda(s)=\lambda(y)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+An empty support needs no move. Four edges with balanced signs form an
+alternating four-cycle, since every nonempty balanced support contains
+an alternating closed trail of length at least four. With six edges all
+terms in \eqref{eq:delta} occur without cancellation. They form the
+alternating closed trail
+\begin{equation}\label{eq:trail}
+ y,\ r,\ x,\ s,\ x',\ t,\ y .
+\end{equation}
+The three possible opposite chords are $sy,rx',tx$. Choose $sy$ if
+allowed, then $rx'$ if allowed, then $tx$ if allowed.
+
+To justify this rule in a complete graph, a repeated vertex can occur
+only at opposite positions. Repetition at distance one gives a loop and
+at distance two repeats an edge. Two repeated opposite pairs would also
+repeat an edge. Thus at least two opposite pairs are distinct, and the
+endpoints of any distinct opposite pair occur only once. In the bipartite
+case the vertices on each side are distinct, since two occurrences on
+the same side would be at distance two. In both cases an allowed opposite
+chord is outside the trail and each three-edge path between its ends is
+simple.
+
+The two paths start with opposite bits in $B$ and each ends with its
+starting bit. Exactly one path alternates with the present chord bit.
+Switch that square first. The other path now alternates with the changed
+chord bit, and the second switch restores the chord. If none of the three
+chords is allowed, the host must be bipartite and the missing matching
+pairs $s$ with $y$, $r$ with $x'$ and $t$ with $x$. This is precisely the
+six-cycle case in the statement.
+
+It remains to check the displayed labels of a four-cycle switch. Such
+a switch always displays four different labels. In the bipartite case
+its four edges include every cross pair on its selected vertices.
+All displayed labels occur among $y,r,x,s,x',t$, omitting any $\bot$.
+If there are at most five different labels in this list, at most one is
+absent from the switch. If there are six, the terms in \eqref{eq:delta}
+are distinct, and $sy$ is allowed and chosen. Both switches display
+$s,y$ and each displays one of $x,x'$. This proves the first assertion
+also when the two repairs in \eqref{eq:delta} partly cancel.
+\end{proof}
+
+Apply these connections along the sequence of positive corners.
+The endpoint repairs are identities, so they concatenate to a path
+$\gamma(X,Y,\psi,C)$ from $X$ to $X^C$. When a leg is traversed backwards,
+charge each directed edge in the orientation of its construction from
+$B$ to $B'$. Only squares of differences will be used.
+
+\subsection{Length with two marked pairs}
+For a leg with marks at $s,j$ put
+\begin{equation}\label{eq:weight}
+ D=h_s\bigl(h_j-\ind_{\{s=j\}}\bigr),\qquad
+ w_e=\frac{\kappa_e}{D},\qquad
+ \kappa_e=
+ \begin{cases}
+ 1 & \text{for a four-cycle switch},\\
+ n & \text{for a chordless six-cycle flip}.
+ \end{cases}
+\end{equation}
+A weight is assigned to an occurrence of a transition in its leg. It can
+depend on the endpoints $X,Y$. The marks are distinct local pairs, so
+$D>0$. In a complete graph $h_s$ counts all pairs at $s$, including
+those playing the column role.
+
+\begin{lemma}\label{lem:length}
+For each one-circuit path, counting occurrences with multiplicity,
+\begin{equation}\label{eq:length}
+ \sum_{e\in\gamma}w_e\le 4n^2,\qquad
+ (f(X)-f(X^C))^2
+ \le 4n^2\sum_{e\in\gamma}\frac{(\Delta_e f)^2}{w_e},
+\end{equation}
+where $\Delta_{(S,T)} f=f(S)-f(T)$.
+\end{lemma}
+\begin{proof}
+Fix the ordered row vertices $s,j$. There are $D$ ordered choices
+of different local pairs at these vertices. By Lemma~\ref{lem:marks}
+each choice contributes to at most one leg, hence to at most two
+ordinary switches. Summing their weights gives at most two per
+ordered vertex pair, and at most $2n^2$ overall.
+
+For a six-cycle flip fix the second marked pair at $j$ and choose
+one of its two ends to be $y$. The forbidden match of $y$ forces $s$.
+Since $jy$ is allowed, $s\ne j$. There are at most $h_s$ first marks.
+For the fixed second mark and chosen end the sum of $1/D$ is at most
+$1/h_j$. Summing over the two ends and the at most $h_j$ second marks
+at each $j$ gives at most $2n$ before multiplying by $\kappa_e=n$.
+This proves the length bound. Telescope along the path and apply
+Cauchy--Schwarz with the displayed weights to get the second inequality.
+\end{proof}
+\section{Decoding the transitions}
+\label{sec:load}
+Fix a directed move $e=(S,T)$. Its load is
+\begin{equation}\label{eq:load}
+ \mathcal L(e)=
+ \sum_{X,Y\in\Omega}\frac1{F(X\sym Y)}
+ \sum_{\psi}\ \sum_{C\in\calC(\psi)}
+ \ \sum_{\substack{\text{occurrences charged to }e\\
+                    \text{on }\gamma(X,Y,\psi,C)}}
+ \frac1{w_e}.
+\end{equation}
+We sum over pairings compatible with $X,Y$ and count repeated visits
+separately. The sampling factor $N^{-2}$ stays outside the load.
+
+\begin{lemma}[Load bound]\label{lem:load}
+For every directed move,
+\begin{equation}\label{eq:loads}
+ \mathcal L(e)\le
+ \begin{cases}
+ 10000\,Nn^3 & e\in\calA_4,\\
+ 48\,Nn & e\in\calA_6.
+ \end{cases}
+\end{equation}
+\end{lemma}
+\begin{proof}
+In the notation of \eqref{eq:leg1}--\eqref{eq:three}, we encode each
+visit by a record and an uncolored pairing.
+
+\paragraph{The record.}
+Record the companion output $W\in\Omega$, the vertices $j,z$ and the
+ordered tuple $(x,x',y,s)$. Include the following bits.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item The axis of the leg, which determines $\sigma$.
+\item For a four-cycle switch, whether this is the first or second
+switch from $B$ to $B'$. A one-switch connection uses the first case.
+\item Whether the toggled interval at $A$ is nonempty and proper.
+\item The original bit $X_{sx}$.
+\end{enumerate}
+
+For $e\in\calA_4$ encode each tuple entry by one of the four displayed
+labels or a $*$. By Lemma~\ref{lem:short} all stars denote the same
+label. If present, the first star fixes the role and leaves at most
+$n$ choices of label. The $5^4$ patterns include those without stars. Each of $j,z$ has at most $n$
+choices, so the number of records is at most
+\begin{equation}\label{eq:rec4}
+ 2^4\cdot 5^4 n\cdot N n^2=10000\,Nn^3.
+\end{equation}
+For $e\in\calA_6$, Lemma~\ref{lem:short} leaves at most $3!$ tuples.
+Omitting the second bit gives at most
+\begin{equation}\label{eq:rec6}
+ 2^3\cdot 3!\cdot N n^2=48\,Nn^2.
+\end{equation}
+
+\paragraph{Recovering the two raw graphs.}
+When $e$ is first or alone, $S=B$. Invert $R^\sigma_{x,y}$ to recover
+$Z$. When $e$ is second, $T=B'$. Invert $R^\sigma_{x',y}$ to obtain
+$Z'$ and then subtract $\sigma T_s(x,x')$ to recover $Z$.
+Likewise, invert $R^\sigma_{z,x}$ on $W$ to obtain $L_-$, and put
+\[
+ L=L_- -\sigma T_j(y,z),\qquad H=Z\sym L .
+\]
+All these inverses on their images are unique by Lemma~\ref{lem:repair}.
+Discard inconsistent records. In particular, the two marks must consist
+of four distinct edges of $H$ and $D$ must be positive by
+\eqref{eq:weight}. Thus $H$, its half-degrees, $F(H)$ and $D$ are fixed
+\emph{before} counting pairings.
+
+\paragraph{Correcting colors at incidences.}
+For every edge $g$ of $H$ and endpoint $v$ of $g$, give the incidence
+$(v,g)$ the bit $Z_g$. If the interval flag specified in item~3 indicates a
+nonempty proper interval, reverse the colors at precisely
+\begin{equation}\label{eq:ends}
+ (x,sx)\quad\text{and}\quad(y,jy).
+\end{equation}
+This instruction uses only the record and the two recovered graphs.
+
+To see why it works, both edges of each row pair were toggled together.
+For a column occurrence, the original two bits were opposite. They become
+equal exactly when one of the two adjacent row steps has been toggled
+and the other has not. In a nonempty proper cyclic interval there are
+exactly two such occurrences, at the current ends of the two prefixes.
+The step leading from $A$ to $A'$ meets the first end at $x$ through
+$sx$. The step leading from $A$ to $M$ meets the second at $y$ through
+$jy$. This remains true when a prefix is being shortened, since in
+that case its last toggled step is used. Hence \eqref{eq:ends} changes
+one bit in each exceptional pair. If the interval is empty or full
+there are no exceptional pairs. All other circuits have their original
+bits. The argument works when $x=y$ at two occurrences and when a
+vertex occurs in both roles. In particular, no consistency of the
+corrected colors at opposite ends of a host edge is required.
+
+Every compatible pairing joins opposite corrected colors. Discard the
+record if the color counts differ at any vertex or if either marked
+pair has equal colors at its marked vertex. Otherwise there are $h_v!$
+bijections at $v$ before imposing the marks. Fixing $(sx,sx')$ leaves
+$(h_s-1)!$ choices at $s$. Fixing $(jy,jz)$ leaves $(h_j-1)!$ choices
+at $j$ if $s\ne j$, or $(h_s-2)!$ at $s$ if $s=j$. In the latter case
+$h_s\ge2$ since the marks are disjoint. In both cases at most $F(H)/D$
+systems remain.
+
+\paragraph{Recovering the occurrence.}
+Fix such a pairing. The circuit through $sx$ is the active circuit.
+It must contain the other mark as well. Outside it $X$ agrees with
+$Z$. On it the recorded bit $X_{sx}$ determines all original bits by
+alternation. This gives $X$ and then $Y=X\sym H$. For these colors the
+uncolored pairing specifies a unique collection of red-to-blue bijections.
+The deterministic choices of roles, order and traversal now reconstruct
+the grid. By Lemma~\ref{lem:marks} the ordered marks specify at most one
+leg. The position in its connection specifies the charged occurrence.
+Thus repeated visits do not require a separate bound.
+
+\paragraph{Cancellation.}
+For a fixed record the total contribution to \eqref{eq:load} is at most
+\begin{equation}\label{eq:cancel}
+ \frac{F(H)}{D}\cdot\frac1{F(H)}\cdot\frac{D}{\kappa_e}
+ =\frac1{\kappa_e}.
+\end{equation}
+Multiply \eqref{eq:rec4} by one and \eqref{eq:rec6} by $1/n$ to
+obtain \eqref{eq:loads}.
+\end{proof}
+\section{Proof of the mixing bounds}
+\label{sec:mixing}
+\begin{proof}[Proof of Theorem~\ref{thm:comparison}]
+Apply Lemma~\ref{lem:cube} and then Lemma~\ref{lem:length}.
+Interchanging finite sums and using Lemma~\ref{lem:load} gives
+\begin{align*}
+ \Var_\pi f
+ &\le \frac1{2N^2}\sum_{X,Y}\frac1{F(X\sym Y)}
+     \sum_{\psi}\sum_{C\in\calC(\psi)}(f(X)-f(X^C))^2\\
+ &\le \frac{4n^2}{2N^2}
+        \sum_{e\in\calA_4\cup\calA_6}\calL(e)(\Delta_e f)^2\\
+ &\le 4n^2\bigl(10000 n^3\calE_4(f)+48n\calE_6(f)\bigr)\\
+ &=40000 n^5\calE_4(f)+192 n^3\calE_6(f).\qedhere
+\end{align*}
+\end{proof}
+
+\subsection{The directed switch and triple-switch chain}
+\label{sec:directed}
+In $J$~\cite[Section~6, (6.1)--(6.2)]{Unified}, let $u,v$ count the
+positive outdegrees and indegrees, respectively. Choose $k=2$ or $3$
+with equal probability. Independently choose uniform $k$-sets of tails
+and heads from the respective positive supports. Choose a uniform
+ordered pair of disjoint perfect matchings between them. Exchange the
+matchings if both avoid the diagonal, the first is occupied and the
+second vacant. For $k=3$ we also require the unused matching to meet
+the diagonal. An unavailable or rejected proposal leaves the state unchanged.
+
+For a chordless six-cycle the unused matching is diagonal. There are
+two ordered choices for $k=2$ and twelve for $k=3$. Thus the transition
+rates on $\calA_4$ and $\calA_6$, when nonempty, are
+\[
+ p_4=\frac{1}{4\binom u2\binom v2}\ge n^{-4},
+ \qquad
+ p_6=\frac{1}{24\binom u3\binom v3}\ge n^{-6}.
+\]
+Reversing the ordered matchings gives an equally likely inverse proposal.
+At a fixed state at most one of the two orders can succeed, proving half
+laziness.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $N>1$, the rates above and Theorem~\ref{thm:comparison} give
+\[
+ \langle f,(I-J)f\rangle_\pi
+ \ge n^{-4}\calE_4(f)+n^{-6}\calE_6(f)
+ \ge \frac{\Var_\pi f}{40000n^9}.
+\]
+Thus $J$ is irreducible and $\gap(J)\ge 1/(40000n^9)$.
+
+Half laziness puts the spectrum in $[0,1]$.
+The centered density of a point mass relative to $\pi$ has $L^2(\pi)$
+norm $\sqrt{N-1}$. Contraction on the orthogonal complement of the
+constants, followed by Cauchy--Schwarz, gives
+\[
+ \max_{X\in\Omega}\|J^t(X,\cdot)-\pi\|_{\tv}
+ \le \tfrac12\sqrt{N-1}\exp\!\left(-\frac{t}{40000n^9}\right).
+\]
+This proves \eqref{eq:eps}. Since $N\le 2^{n^2}$ and $n\ge2$ in
+every nonsingleton case, $\tfrac12\log N+\log 4\le n^2$.
+The integer time $40000n^{11}$ therefore suffices. The singleton case
+is immediate.
+\end{proof}
+
+\newpage
+\subsection{The bipartite and simple undirected chains}
+\begin{proof}[Proof of Corollary~\ref{cor:other}]
+A singleton mixes at time zero. Assume $N>1$, so $a,b\ge2$ in the
+bipartite case and $n\ge4$ in the simple undirected case. Both chains
+hold with probability $1/2$ and reject invalid proposals.
+In the bipartite chain~\cite[Section~2]{FQW} the other branch
+chooses independent uniform row and column pairs. It flips the rectangle
+if alternating, so $p_4=1/(2\binom a2\binom b2)\ge n^{-4}$.
+
+In the simple undirected chain~\cite{OpenAI} this branch chooses a uniform
+four-set and a uniform ordered pair of distinct perfect matchings on it.
+Exchange the matchings if the first is occupied and the second vacant.
+One of the six ordered pairs proposes a given switch, so $p_4=1/(12\binom n4)\ge n^{-4}$.
+
+Both kernels are symmetric. Since $\calA_6$ is empty, the same
+Dirichlet form bound holds with just the four-cycle term. The proof
+of Theorem~\ref{thm:main} now applies verbatim, as $N\le2^{n^2}$.
+\end{proof}
+\begin{thebibliography}{99}
+
+\bibitem{AK}
+G.~Amanatidis and P.~Kleer,
+\emph{Rapid mixing of the switch Markov chain for strongly stable degree
+sequences and 2-class joint degree matrices},
+preprint (2018).
+\href{https://arxiv.org/abs/1803.01338}{arXiv:1803.01338}.
+
+\bibitem{Berger}
+A.~Berger,
+\emph{The connection between the number of realizations for degree
+sequences and majorization}, preprint (2014).
+\href{https://arxiv.org/abs/1212.5443v2}{arXiv:1212.5443v2}.
+
+\bibitem{Unified}
+P.~L.~Erd\H{o}s, C.~Greenhill, T.~R.~Mezei, I.~Mikl\'os,
+D.~Solt\'esz, and L.~Soukup,
+\emph{The mixing time of switch Markov chains: a unified approach},
+European Journal of Combinatorics \textbf{99} (2022), 103421.
+\href{https://doi.org/10.1016/j.ejc.2021.103421}{doi:10.1016/j.ejc.2021.103421}.
+The numbering used here refers to
+\href{https://arxiv.org/abs/1903.06600v5}{arXiv:1903.06600v5}.
+
+\bibitem{ELNS}
+P.~L.~Erd\H{o}s, G.~Lippner, N.~Nevo, and L.~Soukup,
+\emph{$P$-stable degree sequence regions for bipartite and directed graphs},
+preprint (2026).
+\href{https://arxiv.org/abs/2610.35777v1}{arXiv:2610.35777v1}.
+
+\bibitem{FQW}
+W.~Fu, Q.~Qin, and G.~Wang,
+\emph{Spectral gap for the binary fixed-margin swap chain},
+preprint (2026).
+\href{https://arxiv.org/abs/2606.22636v2}{arXiv:2606.22636v2}.
+
+\bibitem{GreeneKleitman}
+C.~Greene and D.~J.~Kleitman,
+\emph{Strong versions of Sperner's theorem},
+Journal of Combinatorial Theory, Series A \textbf{20} (1976), no.~1, 80--88.
+\href{https://doi.org/10.1016/0097-3165(76)90079-0}{doi:10.1016/0097-3165(76)90079-0}.
+
+\bibitem{KTV99}
+R.~Kannan, P.~Tetali, and S.~Vempala,
+\emph{Simple Markov-chain algorithms for generating bipartite graphs
+and tournaments}, Random Structures \& Algorithms \textbf{14} (1999),
+no.~4, 293--308.
+\href{https://doi.org/10.1002/(SICI)1098-2418(199907)14:4\%3C293::AID-RSA1\%3E3.0.CO;2-G}{Journal article}.
+
+\bibitem{OpenAI}
+OpenAI,
+\emph{Polynomial mixing of the switch chain for every graphical degree
+sequence}, OpenAI Math Release, manuscript~131, September~25, 2026.
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Polynomial-Mixing-of-the-Switch-Chain-for-Every-Graphical-Degree-Sequence-September-25-2026/main.pdf}{Preprint}.
+
+\bibitem{Short}
+M.~T.~Short,
+\emph{Sharp spectral gaps for the switch and Curveball chains on every
+graphical degree sequence}, preprint (2026).
+\href{https://doi.org/10.5281/zenodo.23295359}{doi:10.5281/zenodo.23295359}.
+
+\end{thebibliography}
+\end{document}

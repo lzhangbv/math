@@ -22,6 +22,20 @@ print(f"Verified {len(entries)} archive members.")
 PY
 fi
 
+# The KTV library needs only mathlib. Keep the default two-torus check unchanged.
+if [ "${1:-}" = ktv ]; then
+  lake build DirectedKTV VerifyDirectedKTV
+  lake env lean AuditDirectedKTV.lean
+  LEAN_NUM_THREADS=2 lake env leanchecker -v --fresh VerifyDirectedKTV
+  LEAN_NUM_THREADS=1 lake env lean --run tools/KernelValidation.lean VerifyDirectedKTV \
+    Q8.Rev.theorem11 Q8.Rev.corollary12_bipartite Q8.Rev.corollary12_simple \
+    Q8.Matching.comparison Q8.Rev.theorem21_simple \
+    VerificationKTV.checked_directed VerificationKTV.checked_bipartite \
+    VerificationKTV.checked_simple VerificationKTV.checked_matching
+  printf '%s\n' 'Directed KTV build, axiom audit and both kernel replays passed.'
+  exit 0
+fi
+
 python3 tools/fetch_oai.py
 if [ ! -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib/Analysis/Fourier/AddCircleMulti.olean ]; then
   lake exe cache get

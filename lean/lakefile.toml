@@ -1,5 +1,5 @@
 name = "BourgainTorus"
-defaultTargets = ["Bourgain", "VerifyBourgain", "VojtaBridge"]
+defaultTargets = ["Bourgain", "VerifyBourgain", "VojtaBridge", "DirectedKTV", "VerifyDirectedKTV"]
 
 [[require]]
 name = "mathlib"
@@ -19,3 +19,9 @@ name = "VojtaBridge"
 
 [[lean_lib]]
 name = "VerifyBourgain"
+
+[[lean_lib]]
+name = "DirectedKTV"
+
+[[lean_lib]]
+name = "VerifyDirectedKTV"
