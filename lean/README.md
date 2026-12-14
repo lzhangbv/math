@@ -1,5 +1,7 @@
 # Uniform Fourier bounds on the standard two-torus
 
+For manuscript 002, see the [directed KTV formalization](DirectedKTV/README.md).
+
 [Manuscript](../preprints/Bourgains-conjecture-for-the-two-torus-under-Vojtas-height-inequality-December-13-2026/paper.pdf) · [Formalization catalogue](formalization.yaml) · [Build and audit](#build-and-audit)
 
 This Lean 4 development proves the arithmetic cover in Theorem B and

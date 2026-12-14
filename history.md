@@ -2,6 +2,11 @@
 
 ## December 14, 2026
 
+Added [002. Resolving the directed Kannan–Tetali–Vempala conjecture by two-sided repair](preprints/Directed-KTV-by-Two-Sided-Repair-December-14-2026/)
+(Revision 1), with the [PDF](preprints/Directed-KTV-by-Two-Sided-Repair-December-14-2026/paper.pdf),
+[LaTeX source](preprints/Directed-KTV-by-Two-Sided-Repair-December-14-2026/build/main.tex) and
+[Lean formalization](lean/DirectedKTV/README.md).
+
 Added the [Lean formalization](lean/README.md) of the two-torus paper,
 including the arithmetic cover, the Fourier estimate and the eigenfunction
 formulation. The [catalogue](lean/formalization.yaml) links the main

@@ -2,14 +2,17 @@
 version: "v0.4"
 
 project:
-  name: "Bourgain’s conjecture for the two-torus"
-  description: "Uniform Fourier and eigenfunction bounds on the standard two-torus and an arithmetic cover for zero sums on lattice circles."
+  name: "Mathematics manuscript collection"
+  description: "Uniform estimates on the two-torus, arithmetic covers on lattice circles and mixing bounds for switch chains with prescribed degrees."
   authors: ["Anonymous"]
   license: "NOASSERTION"
 
 sources:
   - title: "Bourgain’s conjecture for the two-torus via Vojta’s height inequality"
     id: ../preprints/Bourgains-conjecture-for-the-two-torus-under-Vojtas-height-inequality-December-13-2026/paper.pdf
+    type: article
+  - title: "Resolving the directed Kannan–Tetali–Vempala conjecture by two-sided repair"
+    id: ../preprints/Directed-KTV-by-Two-Sided-Repair-December-14-2026/paper.pdf
     type: article
 
 related_formalizations:
@@ -21,7 +24,10 @@ related_formalizations:
     relationship: builds-on
 
 status:
-  scope: "Theorems A and B, the unit-square integral, the spectral characterization and the classical eigenfunction estimate."
+  scope: >-
+    The two-torus paper covers Theorems A and B, the unit-square integral,
+    the spectral characterization and the classical eigenfunction estimate.
+    The directed KTV paper covers Theorem 1.1, Corollary 1.2 and Theorem 2.1.
   main_results:
     - declaration: Bourgain.theoremA
       file: Bourgain/Conclusion.lean
@@ -41,6 +47,26 @@ status:
       file: VerifyBourgain.lean
     - declaration: VerificationB.checked_cover
       file: VerifyBourgain.lean
+    - declaration: Q8.Rev.theorem11
+      file: DirectedKTV/Rev1.lean
+    - declaration: Q8.Rev.corollary12_bipartite
+      file: DirectedKTV/Rev1.lean
+    - declaration: Q8.Rev.corollary12_simple
+      file: DirectedKTV/Rev1.lean
+    - declaration: Q8.Rev.theorem21
+      file: DirectedKTV/Rev1.lean
+    - declaration: Q8.Rev.theorem21_simple
+      file: DirectedKTV/Rev1.lean
+    - declaration: Q8.Matching.comparison
+      file: DirectedKTV/VBTransfer.lean
+    - declaration: VerificationKTV.checked_directed
+      file: VerifyDirectedKTV.lean
+    - declaration: VerificationKTV.checked_bipartite
+      file: VerifyDirectedKTV.lean
+    - declaration: VerificationKTV.checked_simple
+      file: VerifyDirectedKTV.lean
+    - declaration: VerificationKTV.checked_matching
+      file: VerifyDirectedKTV.lean
 
 automation:
   methods:
@@ -51,5 +77,5 @@ review:
   status: unchecked
 
 acknowledgements: >-
-  This project builds on Lean, mathlib and the formalization of Vojta’s
-  height inequality in OpenAI’s mathematics repository.
+  Both developments use Lean and mathlib. The two-torus proof also uses
+  the formalization of Vojta’s height inequality in OpenAI’s mathematics repository.
